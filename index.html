@@ -2,1291 +2,221 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ŞEHİR · GLOCK 17</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TG Resolve</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100dvh;overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;touch-action:none;position:fixed}
-#c{display:block;width:100%;height:100%;touch-action:none}
-#start{position:fixed;inset:0;background:linear-gradient(180deg,#1a2a3a 0%,#0a0f15 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;color:#e8f0f8;text-align:center;padding:20px}
-#start h1{font-size:clamp(24px,7vw,52px);letter-spacing:8px;margin-bottom:8px;font-weight:200;text-shadow:0 0 30px rgba(150,200,255,.5)}
-#start .sub{font-size:clamp(10px,2.5vw,13px);color:#7a9ab8;letter-spacing:2px;margin-bottom:36px;line-height:1.8;max-width:460px}
-#startBtn{background:transparent;border:1px solid #7a9ab8;color:#e8f0f8;padding:14px 44px;font-size:15px;letter-spacing:4px;cursor:pointer;border-radius:2px;transition:all .3s;touch-action:manipulation}
-#startBtn:active{background:rgba(150,200,255,.15);border-color:#e8f0f8}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
-#cross{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:18px;height:18px;z-index:11;pointer-events:none;display:none}
-#cross::before,#cross::after{content:'';position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 3px rgba(0,0,0,.8)}
-#cross::before{left:8px;top:0;width:2px;height:18px}
-#cross::after{top:8px;left:0;height:2px;width:18px}
-#ammo{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#fff;font-size:18px;font-weight:300;letter-spacing:2px;text-shadow:0 0 8px rgba(0,0,0,.9);z-index:12;pointer-events:none;display:none}
-#info{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:11px;letter-spacing:2px;z-index:12;pointer-events:none;display:none;text-shadow:0 0 6px rgba(0,0,0,.9)}
-#joyZone{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left));width:130px;height:130px;z-index:20;touch-action:none;display:none}
-#joyBase{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.28)}
-#joyKnob{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.28);border:1.5px solid rgba(255,255,255,.6);top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 14px rgba(255,255,255,.25)}
-#lookZone{position:fixed;top:0;right:0;width:55%;height:100%;z-index:15;touch-action:none;display:none}
-#btnFire{position:fixed;bottom:max(90px,calc(env(safe-area-inset-bottom)+70px));right:max(24px,env(safe-area-inset-right));width:92px;height:92px;border-radius:50%;background:rgba(255,60,60,.18);border:2px solid rgba(255,90,90,.85);color:#fff;font-size:11px;font-weight:600;letter-spacing:1px;z-index:25;touch-action:none;display:none;align-items:center;justify-content:center;text-align:center;line-height:1.15;box-shadow:0 0 20px rgba(255,60,60,.35)}
-#btnFire:active{background:rgba(255,60,60,.45);transform:scale(.95)}
-#btnReload{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));width:66px;height:66px;border-radius:50%;background:rgba(120,180,255,.18);border:2px solid rgba(140,200,255,.75);color:#fff;font-size:10px;letter-spacing:1px;z-index:25;touch-action:none;display:none;align-items:center;justify-content:center;text-align:center;line-height:1.15}
-#btnReload:active{background:rgba(120,180,255,.4)}
-@media (orientation: landscape){
-  #joyZone{width:110px;height:110px}
-  #btnFire{width:80px;height:80px}
-  #btnReload{width:58px;height:58px}
-}
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    background: #0d0f12; color: #d7dde5;
+    display: flex; justify-content: center; padding: 40px 16px;
+  }
+  .wrap { width: 100%; max-width: 720px; }
+  h1 { font-size: 18px; font-weight: 600; letter-spacing: .5px; margin: 0 0 4px; color: #9fe870; }
+  .sub { font-size: 12px; color: #5c6672; margin-bottom: 24px; }
+  .row { display: flex; gap: 8px; margin-bottom: 20px; }
+  input {
+    flex: 1; padding: 12px 14px; font: inherit; font-size: 14px;
+    background: #14181d; border: 1px solid #242b33; border-radius: 6px;
+    color: #d7dde5; outline: none;
+  }
+  input:focus { border-color: #9fe870; }
+  button {
+    padding: 12px 20px; font: inherit; font-size: 14px; font-weight: 600;
+    background: #9fe870; color: #0d0f12; border: 0; border-radius: 6px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .card {
+    background: #14181d; border: 1px solid #242b33; border-radius: 6px;
+    padding: 14px 16px; margin-bottom: 12px; font-size: 13px; line-height: 1.5;
+  }
+  .card h2 { font-size: 12px; color: #5c6672; margin: 0 0 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; }
+  .k { color: #5c6672; }
+  .v { color: #d7dde5; word-break: break-all; }
+  .ok { color: #9fe870; }
+  .err { color: #e87070; }
+  .muted { color: #5c6672; }
+  a { color: #6fb8ff; }
+  .note { font-size: 12px; color: #5c6672; margin-top: 24px; line-height: 1.6; }
+  .note b { color: #9fe870; font-weight: 600; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="start">
-  <h1>ŞEHİR</h1>
-  <div class="sub">GÜNDÜZ · AÇIK HAVA<br>SİLAH: GLOCK 17 · 9MM<br><br>WASD hareket · Fare bakış · Sol tık ateş · R şarjör<br>(Mobil: sol joystick + sağ bakış)</div>
-  <button id="startBtn">BAŞLA</button>
+<div class="wrap">
+  <h1>TG RESOLVE</h1>
+  <div class="sub">@username → t.me sayfası, arşiv, tgstat — tarayıcıdan</div>
+
+  <div class="row">
+    <input id="u" placeholder="username (baştaki @ olmadan)" autocomplete="off">
+    <button id="go">Sorgula</button>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="note">
+    <b>Not:</b> Telegram geçmiş username'i hiçbir yerde tutmaz. Eski isim ancak
+    dışarıda bir yere linklendiyse çıkar — arşiv snapshot'ları en umut verici kaynak.
+    Tarayıcıdan CORS'a takılan kaynaklar <span class="err">err</span> döner;
+    onlar için proxy ya da Python sürümü gerekir.
+  </div>
 </div>
-<div id="hud"><div id="info">ŞEHİR · GÜNDÜZ</div></div>
-<div id="cross"></div>
-<div id="ammo"></div>
-<div id="joyZone"><div id="joyBase"></div><div id="joyKnob"></div></div>
-<div id="lookZone"></div>
-<div id="btnFire">ATEŞ</div>
-<div id="btnReload">ŞARJÖR</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(function(){
-'use strict';
+const $ = s => document.querySelector(s);
+const out = $('#out');
 
-// ============ GLOBAL ============
-let scene, camera, renderer, clock;
-let gameState = 'menu';
-let audioCtx = null, masterGain = null;
-const player = { pos: new THREE.Vector3(0,1.7,0), yaw: 0, pitch: 0, ammo: 17, maxAmmo: 17, reloading: false, reloadT: 0, fireCd: 0, recoil: 0, bob: 0, moving: false };
-const input = { f:0, b:0, l:0, r:0, joyX:0, joyY:0, firing:false, touch:false };
-const colliders = [];
-const npcs = [];
-const cars = [];
-const pedestrians = [];
-let weaponGroup, muzzleFlash, weaponLight;
-const raycaster = new THREE.Raycaster();
-
-// ============ AUDIO ============
-function initAudio(){
-  if(audioCtx) return;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  audioCtx = new AC();
-  masterGain = audioCtx.createGain();
-  masterGain.gain.value = 0.75;
-  masterGain.connect(audioCtx.destination);
-}
-function resumeAudio(){ if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); }
-function noiseBuf(dur){
-  const sr = audioCtx.sampleRate;
-  const b = audioCtx.createBuffer(1, sr*dur, sr);
-  const d = b.getChannelData(0);
-  for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
-  return b;
-}
-function playGlock(){
-  if(!audioCtx) return;
-  const t = audioCtx.currentTime;
-  const pitchVar = 0.94 + Math.random()*0.12;
-
-  // 1. Sharp high-freq crack
-  const crack = audioCtx.createBufferSource();
-  crack.buffer = noiseBuf(0.05);
-  const cF = audioCtx.createBiquadFilter();
-  cF.type = 'highpass'; cF.frequency.value = 1800;
-  const cG = audioCtx.createGain();
-  cG.gain.setValueAtTime(1.1, t);
-  cG.gain.exponentialRampToValueAtTime(0.001, t+0.045);
-  crack.connect(cF).connect(cG).connect(masterGain);
-  crack.start(t); crack.stop(t+0.055);
-
-  // 2. Mid "pop" (Glock signature)
-  const pop = audioCtx.createBufferSource();
-  pop.buffer = noiseBuf(0.15);
-  const pF = audioCtx.createBiquadFilter();
-  pF.type = 'bandpass'; pF.frequency.value = 750*pitchVar; pF.Q.value = 0.7;
-  const pG = audioCtx.createGain();
-  pG.gain.setValueAtTime(1.0, t);
-  pG.gain.exponentialRampToValueAtTime(0.001, t+0.11);
-  pop.connect(pF).connect(pG).connect(masterGain);
-  pop.start(t); pop.stop(t+0.15);
-
-  // 3. Low thump
-  const thump = audioCtx.createOscillator();
-  thump.type = 'sine';
-  thump.frequency.setValueAtTime(150*pitchVar, t);
-  thump.frequency.exponentialRampToValueAtTime(45, t+0.08);
-  const tG = audioCtx.createGain();
-  tG.gain.setValueAtTime(0.85, t);
-  tG.gain.exponentialRampToValueAtTime(0.001, t+0.1);
-  thump.connect(tG).connect(masterGain);
-  thump.start(t); thump.stop(t+0.12);
-
-  // 4. Short city echo
-  const echo = audioCtx.createBufferSource();
-  echo.buffer = noiseBuf(0.35);
-  const eF = audioCtx.createBiquadFilter();
-  eF.type = 'bandpass'; eF.frequency.value = 950; eF.Q.value = 2;
-  const eG = audioCtx.createGain();
-  eG.gain.setValueAtTime(0.001, t);
-  eG.gain.linearRampToValueAtTime(0.10, t+0.045);
-  eG.gain.exponentialRampToValueAtTime(0.001, t+0.32);
-  echo.connect(eF).connect(eG).connect(masterGain);
-  echo.start(t); echo.stop(t+0.35);
-}
-function playReload(){
-  if(!audioCtx) return;
-  const t = audioCtx.currentTime;
-  // Mag release click
-  const o1 = audioCtx.createOscillator();
-  o1.type = 'square'; o1.frequency.setValueAtTime(420, t);
-  o1.frequency.exponentialRampToValueAtTime(140, t+0.04);
-  const g1 = audioCtx.createGain();
-  g1.gain.setValueAtTime(0.22, t);
-  g1.gain.exponentialRampToValueAtTime(0.001, t+0.05);
-  o1.connect(g1).connect(masterGain);
-  o1.start(t); o1.stop(t+0.06);
-
-  // Mag slide in
-  const n1 = audioCtx.createBufferSource();
-  n1.buffer = noiseBuf(0.08);
-  const f1 = audioCtx.createBiquadFilter();
-  f1.type = 'highpass'; f1.frequency.value = 2000;
-  const g2 = audioCtx.createGain();
-  g2.gain.setValueAtTime(0.3, t+0.55);
-  g2.gain.exponentialRampToValueAtTime(0.001, t+0.63);
-  n1.connect(f1).connect(g2).connect(masterGain);
-  n1.start(t+0.55); n1.stop(t+0.63);
-
-  // Slide release clack
-  const n2 = audioCtx.createBufferSource();
-  n2.buffer = noiseBuf(0.06);
-  const f2 = audioCtx.createBiquadFilter();
-  f2.type = 'bandpass'; f2.frequency.value = 1200; f2.Q.value = 3;
-  const g3 = audioCtx.createGain();
-  g3.gain.setValueAtTime(0.45, t+1.05);
-  g3.gain.exponentialRampToValueAtTime(0.001, t+1.13);
-  n2.connect(f2).connect(g3).connect(masterGain);
-  n2.start(t+1.05); n2.stop(t+1.13);
-}
-function playEmptyClick(){
-  if(!audioCtx) return;
-  const t = audioCtx.currentTime;
-  const o = audioCtx.createOscillator();
-  o.type = 'square'; o.frequency.value = 220;
-  const g = audioCtx.createGain();
-  g.gain.setValueAtTime(0.15, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t+0.05);
-  o.connect(g).connect(masterGain);
-  o.start(t); o.stop(t+0.06);
+function card(title, body) {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = `<h2>${title}</h2>${body}`;
+  out.appendChild(d);
 }
 
-// ============ THREE SETUP ============
-function initThree(){
-  const canvas = document.getElementById('c');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x87a8c8, 1);
-
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87a8c8);
-  scene.fog = new THREE.Fog(0x9ab5ce, 60, 220);
-
-  camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.05, 400);
-  camera.position.copy(player.pos);
-  camera.rotation.order = 'YXZ';
-
-  clock = new THREE.Clock();
-
-  // Sun (directional)
-  const sun = new THREE.DirectionalLight(0xfff4e0, 1.35);
-  sun.position.set(-60, 100, 40);
-  scene.add(sun);
-
-  // Ambient
-  scene.add(new THREE.AmbientLight(0x8899bb, 0.55));
-
-  // Hemisphere
-  const hemi = new THREE.HemisphereLight(0xb8d4f0, 0x554a3a, 0.6);
-  scene.add(hemi);
-
-  buildCity();
-  buildGlock();
-  buildNPCs();
-  buildCars();
-  setupControls();
+function kv(pairs) {
+  return '<div class="kv">' + pairs.map(([k, v]) =>
+    `<div class="k">${k}</div><div class="v">${v ?? '<span class="muted">—</span>'}</div>`
+  ).join('') + '</div>';
 }
 
-// ============ CITY ============
-function makeWindowTexture(wallColor, litColor){
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = wallColor;
-  ctx.fillRect(0, 0, c.width, c.height);
-  const cols = 4, rows = 8;
-  const padX = 18, padY = 18;
-  const cw = (c.width - padX*2) / cols;
-  const ch = (c.height - padY*2) / rows;
-  for(let r=0;r<rows;r++){
-    for(let col=0;col<cols;col++){
-      const x = padX + col*cw;
-      const y = padY + r*ch;
-      const ww = cw*0.72, wh = ch*0.62;
-      // Frame
-      ctx.fillStyle = '#1a1a1a';
-      ctx.fillRect(x-1, y-1, ww+2, wh+2);
-      // Glass gradient
-      const g = ctx.createLinearGradient(x, y, x, y+wh);
-      g.addColorStop(0, '#5a7a9a');
-      g.addColorStop(0.5, '#3a4e62');
-      g.addColorStop(1, '#1e2c3a');
-      ctx.fillStyle = g;
-      ctx.fillRect(x, y, ww, wh);
-      // Occasional reflection
-      if(Math.random() < 0.3){
-        ctx.fillStyle = 'rgba(200,220,240,0.18)';
-        ctx.fillRect(x, y, ww, wh*0.4);
-      }
-      // Occasional lit window
-      if(Math.random() < 0.08){
-        ctx.fillStyle = litColor;
-        ctx.fillRect(x, y, ww, wh);
-      }
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
-  return tex;
-}
-
-function addBuilding(cx, cz, w, d, h, wallColor, litColor){
-  const tex = makeWindowTexture(wallColor, litColor || 'rgba(255,230,170,0.9)');
-  const texSide = tex.clone();
-  texSide.needsUpdate = true;
-  texSide.repeat.set(Math.max(1, Math.floor(w/4)), Math.max(1, Math.floor(h/4)));
-
-  const texSide2 = tex.clone();
-  texSide2.needsUpdate = true;
-  texSide2.repeat.set(Math.max(1, Math.floor(d/4)), Math.max(1, Math.floor(h/4)));
-
-  const wallMat = new THREE.MeshStandardMaterial({ map: texSide, roughness: 0.85, metalness: 0.05 });
-  const wallMat2 = new THREE.MeshStandardMaterial({ map: texSide2, roughness: 0.85, metalness: 0.05 });
-  const topMat = new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.95 });
-
-  const mats = [wallMat2, wallMat2, topMat, topMat, wallMat, wallMat];
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
-  mesh.position.set(cx, h/2, cz);
-  scene.add(mesh);
-
-  // Roof details
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a4a4a, roughness: 0.9 });
-  const hvac = new THREE.Mesh(new THREE.BoxGeometry(2, 0.6, 2), roofMat);
-  hvac.position.set(cx + w*0.2, h + 0.3, cz + d*0.2);
-  scene.add(hvac);
-  const hvac2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 1.4), roofMat);
-  hvac2.position.set(cx - w*0.25, h + 0.25, cz - d*0.15);
-  scene.add(hvac2);
-
-  colliders.push({
-    minX: cx - w/2, maxX: cx + w/2,
-    minZ: cz - d/2, maxZ: cz + d/2
-  });
-}
-
-function buildCity(){
-  // Ground (asphalt)
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0x2e3238, roughness: 0.95 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), groundMat);
-  ground.rotation.x = -Math.PI/2;
-  scene.add(ground);
-
-  // Layout: 4x4 blocks, roads between
-  const BLOCK = 44;
-  const ROAD = 12;
-  const BLOCKS = 4;
-  const TOTAL = BLOCKS*BLOCK + (BLOCKS+1)*ROAD; // 4*44+5*12 = 176+60 = 236
-  const HALF = TOTAL/2;
-
-  const blockCenters = [];
-  for(let i=0;i<BLOCKS;i++){
-    blockCenters.push(-HALF + ROAD + i*(BLOCK+ROAD) + BLOCK/2);
-  }
-  const roadCenters = [];
-  for(let i=0;i<=BLOCKS;i++){
-    roadCenters.push(-HALF + i*(BLOCK+ROAD) + ROAD/2);
-  }
-
-  // Roads (darker strip)
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.95 });
-  for(const rc of roadCenters){
-    // Horizontal road
-    const rh = new THREE.Mesh(new THREE.PlaneGeometry(TOTAL, ROAD), roadMat);
-    rh.rotation.x = -Math.PI/2;
-    rh.position.set(0, 0.01, rc);
-    scene.add(rh);
-    // Vertical road
-    const rv = new THREE.Mesh(new THREE.PlaneGeometry(ROAD, TOTAL), roadMat);
-    rv.rotation.x = -Math.PI/2;
-    rv.position.set(rc, 0.01, 0);
-    scene.add(rv);
-  }
-
-  // Road markings (dashed center lines)
-  const lineMat = new THREE.MeshBasicMaterial({ color: 0xe8e0c0 });
-  for(const rc of roadCenters){
-    for(let s = -HALF; s < HALF; s += 6){
-      // horizontal dash
-      const h = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.18), lineMat);
-      h.rotation.x = -Math.PI/2;
-      h.position.set(s+1.2, 0.02, rc);
-      scene.add(h);
-      // vertical dash
-      const v = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.4), lineMat);
-      v.rotation.x = -Math.PI/2;
-      v.position.set(rc, 0.02, s+1.2);
-      scene.add(v);
-    }
-  }
-
-  // Crosswalks at intersections
-  const cwMat = new THREE.MeshBasicMaterial({ color: 0xdad4b8 });
-  for(const rx of roadCenters){
-    for(const rz of roadCenters){
-      for(let i=-2;i<=2;i++){
-        const s1 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.8), cwMat);
-        s1.rotation.x = -Math.PI/2;
-        s1.position.set(rx + i*1.4, 0.03, rz + ROAD/2 - 0.6);
-        scene.add(s1);
-        const s2 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.8), cwMat);
-        s2.rotation.x = -Math.PI/2;
-        s2.position.set(rx + i*1.4, 0.03, rz - ROAD/2 + 0.6);
-        scene.add(s2);
-        const s3 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.5), cwMat);
-        s3.rotation.x = -Math.PI/2;
-        s3.position.set(rx + ROAD/2 - 0.6, 0.03, rz + i*1.4);
-        scene.add(s3);
-        const s4 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.5), cwMat);
-        s4.rotation.x = -Math.PI/2;
-        s4.position.set(rx - ROAD/2 + 0.6, 0.03, rz + i*1.4);
-        scene.add(s4);
-      }
-    }
-  }
-
-  // Sidewalks
-  const swMat = new THREE.MeshStandardMaterial({ color: 0x8a8a82, roughness: 0.9 });
-  for(const bx of blockCenters){
-    for(const bz of blockCenters){
-      const sw = new THREE.Mesh(new THREE.BoxGeometry(BLOCK+2, 0.15, BLOCK+2), swMat);
-      sw.position.set(bx, 0.075, bz);
-      scene.add(sw);
-    }
-  }
-
-  // Buildings (one per block, varying height and color)
-  const wallColors = ['#8a8478', '#6a7078', '#a89a88', '#7a6a5a', '#909098', '#5a6470', '#b0a494', '#6e6e6e'];
-  const heights = [22, 32, 18, 40, 26, 36, 20, 44, 24, 30, 16, 38, 28, 34, 22, 42];
-  let idx = 0;
-  for(const bx of blockCenters){
-    for(const bz of blockCenters){
-      const h = heights[idx % heights.length];
-      const wc = wallColors[idx % wallColors.length];
-      const w = 28 + Math.random()*4;
-      const d = 28 + Math.random()*4;
-      addBuilding(bx, bz, w, d, h, wc);
-      idx++;
-    }
-  }
-
-  // Street lamps (emissive + subtle point lights at intersections)
-  const lampMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.6, metalness: 0.7 });
-  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff2c0 });
-  for(const rx of roadCenters){
-    for(const rz of roadCenters){
-      if(Math.abs(rx) > HALF-5 || Math.abs(rz) > HALF-5) continue;
-      // Pole
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 6, 6), lampMat);
-      pole.position.set(rx + ROAD/2 - 1, 3, rz + ROAD/2 - 1);
-      scene.add(pole);
-      // Arm
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.1), lampMat);
-      arm.position.set(rx + ROAD/2 - 1.5, 5.9, rz + ROAD/2 - 1);
-      scene.add(arm);
-      // Bulb (emissive only, daytime)
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8), bulbMat);
-      bulb.position.set(rx + ROAD/2 - 2, 5.8, rz + ROAD/2 - 1);
-      scene.add(bulb);
-    }
-  }
-
-  // A few trees on sidewalks
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3a6a30, roughness: 0.9 });
-  for(let i=0;i<20;i++){
-    const bx = blockCenters[Math.floor(Math.random()*BLOCKS)];
-    const bz = blockCenters[Math.floor(Math.random()*BLOCKS)];
-    const side = Math.random();
-    let x = bx, z = bz;
-    const off = BLOCK/2 + 1.5;
-    if(side < 0.25){ x += off; }
-    else if(side < 0.5){ x -= off; }
-    else if(side < 0.75){ z += off; }
-    else { z -= off; }
-    x += (Math.random()-0.5)*6;
-    z += (Math.random()-0.5)*6;
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.4, 6), trunkMat);
-    trunk.position.set(x, 1.2, z);
-    scene.add(trunk);
-    const leaf = new THREE.Mesh(new THREE.SphereGeometry(1.4, 8, 6), leafMat);
-    leaf.position.set(x, 3.2, z);
-    leaf.scale.y = 1.2;
-    scene.add(leaf);
-  }
-
-  // Player start
-  player.pos.set(0, 1.7, 0);
-  player.yaw = 0;
-  player.pitch = 0;
-}
-
-// ============ GLOCK 17 ============
-function buildGlock(){
-  weaponGroup = new THREE.Group();
-
-  const slideMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.32, metalness: 0.92 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: 0.6, metalness: 0.35 });
-  const polymerMat = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: 0.88, metalness: 0.08 });
-  const handMat = new THREE.MeshStandardMaterial({ color: 0x2a2520, roughness: 0.95, metalness: 0.0 });
-  const sightMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.5, metalness: 0.6 });
-
-  // Slide (top)
-  const slide = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.052, 0.38), slideMat);
-  slide.position.set(0, 0.048, -0.04);
-  weaponGroup.add(slide);
-
-  // Slide top chamfer (thin box on top to soften look)
-  const slideTop = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.008, 0.36), slideMat);
-  slideTop.position.set(0, 0.078, -0.04);
-  weaponGroup.add(slideTop);
-
-  // Front serrations
-  for(let i=0;i<6;i++){
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.060, 0.036, 0.007), slideMat);
-    s.position.set(0, 0.050, 0.12 - i*0.014);
-    weaponGroup.add(s);
-  }
-
-  // Rear serrations
-  for(let i=0;i<6;i++){
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.060, 0.036, 0.007), slideMat);
-    s.position.set(0, 0.050, -0.14 - i*0.014);
-    weaponGroup.add(s);
-  }
-
-  // Ejection port (dark rectangle on top)
-  const port = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.004, 0.05),
-    new THREE.MeshBasicMaterial({ color: 0x000000 }));
-  port.position.set(0.012, 0.077, -0.02);
-  weaponGroup.add(port);
-
-  // Frame (lower)
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.038, 0.30), frameMat);
-  frame.position.set(0, 0.014, -0.02);
-  weaponGroup.add(frame);
-
-  // Accessory rail under barrel
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.008, 0.10), frameMat);
-  rail.position.set(0, -0.010, 0.10);
-  weaponGroup.add(rail);
-
-  // Barrel visible at front
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.06, 10), slideMat);
-  barrel.rotation.x = Math.PI/2;
-  barrel.position.set(0, 0.048, 0.20);
-  weaponGroup.add(barrel);
-
-  // Barrel opening
-  const bore = new THREE.Mesh(new THREE.CircleGeometry(0.011, 10),
-    new THREE.MeshBasicMaterial({ color: 0x000000 }));
-  bore.position.set(0, 0.048, 0.231);
-  weaponGroup.add(bore);
-
-  // Grip (angled back)
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.135, 0.048), polymerMat);
-  grip.position.set(0, -0.072, 0.075);
-  grip.rotation.x = -0.28;
-  weaponGroup.add(grip);
-
-  // Grip texture lines
-  for(let i=0;i<7;i++){
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.0025, 0.040), frameMat);
-    t.position.set(0, -0.025 - i*0.016, 0.082 - i*0.0045);
-    t.rotation.x = -0.28;
-    weaponGroup.add(t);
-  }
-
-  // Backstrap curve
-  const backstrap = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.13, 0.014), polymerMat);
-  backstrap.position.set(0, -0.068, 0.045);
-  backstrap.rotation.x = -0.28;
-  weaponGroup.add(backstrap);
-
-  // Trigger guard (partial torus)
-  const guard = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0045, 6, 14, Math.PI), frameMat);
-  guard.rotation.x = Math.PI/2;
-  guard.rotation.z = Math.PI;
-  guard.position.set(0, -0.012, 0.028);
-  weaponGroup.add(guard);
-
-  // Trigger
-  const trigger = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.028, 0.007), frameMat);
-  trigger.position.set(0, -0.018, 0.024);
-  trigger.rotation.x = 0.35;
-  weaponGroup.add(trigger);
-
-  // Magazine base plate
-  const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.010, 0.055), frameMat);
-  magBase.position.set(0, -0.142, 0.05);
-  magBase.rotation.x = -0.28;
-  weaponGroup.add(magBase);
-
-  // Magazine body peeking below
-  const magBody = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.05, 0.045), polymerMat);
-  magBody.position.set(0, -0.12, 0.055);
-  magBody.rotation.x = -0.28;
-  weaponGroup.add(magBody);
-
-  // Front sight
-  const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.014, 0.008), sightMat);
-  frontSight.position.set(0, 0.088, 0.145);
-  weaponGroup.add(frontSight);
-
-  // Rear sight (U shape: 2 posts + base)
-  const rearBase = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.010, 0.010), sightMat);
-  rearBase.position.set(0, 0.087, -0.165);
-  weaponGroup.add(rearBase);
-  const rearL = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.016, 0.010), sightMat);
-  rearL.position.set(-0.014, 0.093, -0.165);
-  weaponGroup.add(rearL);
-  const rearR = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.016, 0.010), sightMat);
-  rearR.position.set(0.014, 0.093, -0.165);
-  weaponGroup.add(rearR);
-
-  // Slide stop lever
-  const slideStop = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.018, 0.04), frameMat);
-  slideStop.position.set(-0.032, 0.03, 0.02);
-  weaponGroup.add(slideStop);
-
-  // Magazine release button
-  const magRel = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.014, 0.014), frameMat);
-  magRel.position.set(-0.030, 0.008, 0.06);
-  weaponGroup.add(magRel);
-
-  // Hand (glove, gripping)
-  const hand = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.10, 0.085), handMat);
-  hand.position.set(0.008, -0.10, 0.09);
-  hand.rotation.x = -0.25;
-  weaponGroup.add(hand);
-
-  // Thumb
-  const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.055, 0.075), handMat);
-  thumb.position.set(-0.036, -0.048, 0.09);
-  thumb.rotation.x = -0.35;
-  thumb.rotation.z = 0.35;
-  weaponGroup.add(thumb);
-
-  // Index finger (on trigger)
-  const finger = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.042, 0.055), handMat);
-  finger.position.set(0.005, -0.032, 0.045);
-  finger.rotation.x = 0.15;
-  weaponGroup.add(finger);
-
-  // Muzzle flash
-  muzzleFlash = new THREE.Group();
-  const fmMat = new THREE.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.32, 8), fmMat);
-  cone.rotation.x = -Math.PI/2;
-  cone.position.set(0, 0.048, 0.34);
-  muzzleFlash.add(cone);
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), fmMat);
-  orb.position.set(0, 0.048, 0.23);
-  muzzleFlash.add(orb);
-  weaponGroup.add(muzzleFlash);
-  muzzleFlash.userData.mat = fmMat;
-
-  // Light for flash
-  weaponLight = new THREE.PointLight(0xffcc88, 0, 12, 2);
-  weaponLight.position.set(0, 0.05, 0.3);
-  weaponGroup.add(weaponLight);
-
-  // Position in view: right side, slightly below center
-  weaponGroup.position.set(0.22, -0.24, -0.48);
-
-  camera.add(weaponGroup);
-  scene.add(camera);
-}
-
-// ============ NPCs ============
-function createNPC(x, z, shirtColor){
-  const g = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd4a884, roughness: 0.85 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.9 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.9 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.95 });
-
-  // Head
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), skinMat);
-  head.position.y = 1.62;
-  g.add(head);
-
-  // Hair cap
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 6, 0, Math.PI*2, 0, Math.PI*0.55), hairMat);
-  hair.position.y = 1.63;
-  g.add(hair);
-
-  // Neck
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.08, 8), skinMat);
-  neck.position.y = 1.48;
-  g.add(neck);
-
-  // Torso
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.20), shirtMat);
-  torso.position.y = 1.2;
-  g.add(torso);
-
-  // Shoulders
-  const shL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.18), shirtMat);
-  shL.position.set(-0.22, 1.38, 0);
-  g.add(shL);
-  const shR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.18), shirtMat);
-  shR.position.set(0.22, 1.38, 0);
-  g.add(shR);
-
-  // Arms
-  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.42, 0.09), shirtMat);
-  armL.position.set(-0.24, 1.08, 0);
-  g.add(armL);
-  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.42, 0.09), shirtMat);
-  armR.position.set(0.24, 1.08, 0);
-  g.add(armR);
-
-  // Hands
-  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), skinMat);
-  handL.position.set(-0.24, 0.85, 0);
-  g.add(handL);
-  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), skinMat);
-  handR.position.set(0.24, 0.85, 0);
-  g.add(handR);
-
-  // Legs
-  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.13), pantsMat);
-  legL.position.set(-0.09, 0.62, 0);
-  g.add(legL);
-  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.13), pantsMat);
-  legR.position.set(0.09, 0.62, 0);
-  g.add(legR);
-
-  // Shoes
-  const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.20), shoeMat);
-  shoeL.position.set(-0.09, 0.05, 0.02);
-  g.add(shoeL);
-  const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.20), shoeMat);
-  shoeR.position.set(0.09, 0.05, 0.02);
-  g.add(shoeR);
-
-  g.position.set(x, 0, z);
-  g.userData = {
-    legL, legR, armL, armR, shoeL, shoeR,
-    phase: Math.random()*Math.PI*2,
-    speed: 1.4,
-    dir: Math.random()*Math.PI*2,
-    heading: 0,
-    turnTimer: 2 + Math.random()*4
-  };
-  scene.add(g);
-  npcs.push(g);
-}
-
-function buildNPCs(){
-  // 3 NPCs on sidewalks
-  const spots = [
-    [-60, -55], [60, 55], [-60, 60]
+// t.me sayfası — CORS kapalı, doğrudan fetch çalışmaz.
+// CORS proxy üzerinden dener; birden fazla proxy düşer.
+async function resolveTme(username) {
+  const url = `https://t.me/${username}`;
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    `https://corsproxy.io/?${encodeURIComponent(url)}`,
   ];
-  const shirts = [0x3a5a8a, 0xa84a3a, 0x4a8a5a];
-  spots.forEach((s, i)=>createNPC(s[0], s[1], shirts[i]));
+  for (const p of proxies) {
+    try {
+      const r = await fetch(p, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) continue;
+      const html = await r.text();
+      return { html, proxy: p.split('/')[2] };
+    } catch (e) { /* sıradaki */ }
+  }
+  return { html: null };
 }
 
-// ============ CARS ============
-function createCar(x, z, color, direction, parked){
-  const g = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.75 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x1a2a3a, roughness: 0.15, metalness: 0.6, transparent: true, opacity: 0.75 });
-  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 });
-  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xc0c0c0, roughness: 0.2, metalness: 0.95 });
-  const headMat = new THREE.MeshStandardMaterial({ color: 0xffffee, emissive: 0xfff2c0, emissiveIntensity: 0.8 });
-  const tailMat = new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 0.7 });
+function parseTme(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const meta = p => doc.querySelector(`meta[property="${p}"]`)?.content?.trim() || null;
+  const text = sel => doc.querySelector(sel)?.textContent?.trim() || null;
 
-  // Lower body
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 4.4), bodyMat);
-  body.position.y = 0.55;
-  g.add(body);
+  const title = text('.tgme_page_title');
+  const extra = text('.tgme_page_extra');
+  const desc  = meta('og:description');
 
-  // Upper body (hood/trunk taper) - simulated with smaller box
-  const upper = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.15, 4.3), bodyMat);
-  upper.position.y = 0.87;
-  g.add(upper);
+  // Kullanıcı mı kanal mı: extra "123 members" ise kanal/grup, "@username" ise kullanıcı
+  const isChannel = /members?|subscribers?|online/i.test(extra || '');
+  const kind = isChannel ? 'kanal/grup' : (title ? 'kullanıcı' : 'bilinmiyor');
 
-  // Cabin
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 2.1), bodyMat);
-  cabin.position.set(0, 1.22, -0.15);
-  g.add(cabin);
-
-  // Windshield
-  const ws = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, 0.04), glassMat);
-  ws.position.set(0, 1.22, 0.94);
-  ws.rotation.x = -0.35;
-  g.add(ws);
-
-  // Rear window
-  const rw = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, 0.04), glassMat);
-  rw.position.set(0, 1.22, -1.24);
-  rw.rotation.x = 0.35;
-  g.add(rw);
-
-  // Side windows
-  const swL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 1.9), glassMat);
-  swL.position.set(-0.85, 1.24, -0.15);
-  g.add(swL);
-  const swR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 1.9), glassMat);
-  swR.position.set(0.85, 1.24, -0.15);
-  g.add(swR);
-
-  // Wheels
-  const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 14);
-  const rimGeo = new THREE.CylinderGeometry(0.20, 0.20, 0.25, 10);
-  const wheelPos = [
-    [-0.95, 0.36, 1.45], [0.95, 0.36, 1.45],
-    [-0.95, 0.36, -1.45], [0.95, 0.36, -1.45]
-  ];
-  const wheels = [];
-  for(const wp of wheelPos){
-    const w = new THREE.Mesh(wheelGeo, wheelMat);
-    w.rotation.z = Math.PI/2;
-    w.position.set(wp[0], wp[1], wp[2]);
-    g.add(w);
-    const r = new THREE.Mesh(rimGeo, chromeMat);
-    r.rotation.z = Math.PI/2;
-    r.position.copy(w.position);
-    g.add(r);
-    wheels.push(w);
-  }
-
-  // Headlights
-  const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.06), headMat);
-  hl.position.set(0.62, 0.62, 2.20);
-  g.add(hl);
-  const hr = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.06), headMat);
-  hr.position.set(-0.62, 0.62, 2.20);
-  g.add(hr);
-
-  // Grille
-  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, 0.05), chromeMat);
-  grille.position.set(0, 0.5, 2.21);
-  g.add(grille);
-
-  // Taillights
-  const tl = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.05), tailMat);
-  tl.position.set(0.68, 0.68, -2.20);
-  g.add(tl);
-  const tr = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.05), tailMat);
-  tr.position.set(-0.68, 0.68, -2.20);
-  g.add(tr);
-
-  // Bumpers
-  const bf = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.18, 0.12), chromeMat);
-  bf.position.set(0, 0.35, 2.24);
-  g.add(bf);
-  const br = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.18, 0.12), chromeMat);
-  br.position.set(0, 0.35, -2.24);
-  g.add(br);
-
-  // Side mirrors
-  const mL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.08), bodyMat);
-  mL.position.set(-1.02, 1.12, 0.85);
-  g.add(mL);
-  const mR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.08), bodyMat);
-  mR.position.set(1.02, 1.12, 0.85);
-  g.add(mR);
-
-  g.position.set(x, 0, z);
-
-  const car = {
-    mesh: g, wheels,
-    speed: parked ? 0 : 7 + Math.random()*3,
-    direction, // 0=+X, 1=-X, 2=+Z, 3=-Z
-    parked: !!parked,
-    lane: 0,
-    x, z
+  return {
+    bulundu: !!(title || desc),
+    tür: kind,
+    isim: meta('og:title') || title,
+    kullanıcı_adı: text('.tgme_page_additional') || null,
+    bio: desc,
+    extra: extra,
+    url: `https://t.me/${username}`,
   };
-  if(!parked){
-    if(direction === 0){ g.rotation.y = Math.PI/2; }
-    else if(direction === 1){ g.rotation.y = -Math.PI/2; }
-    else if(direction === 2){ g.rotation.y = Math.PI; }
-    // direction 3 (-Z) is default rotation 0
-  }
-  scene.add(g);
-  cars.push(car);
-  return car;
 }
 
-function buildCars(){
-  // Moving cars on roads
-  const roadCoords = [-100, -50, 0, 50, 100];
-  // Horizontal (moving along X)
-  createCar(-80, -100 + 3, 0xcc3333, 0, false);
-  createCar(60, -50 + 3, 0x3366cc, 1, false);
-  createCar(-40, 0 + 3, 0x33aa55, 0, false);
-  createCar(80, 50 + 3, 0xddaa22, 1, false);
-  createCar(-70, 100 + 3, 0x888888, 0, false);
-  // Vertical (moving along Z)
-  createCar(-50 + 3, -60, 0x9944aa, 2, false);
-  createCar(0 - 3, 70, 0xcc6622, 3, false);
-  createCar(50 + 3, -30, 0x2266aa, 2, false);
-
-  // Parked cars on sidewalks
-  createCar(-75 + 24, -75 + 26, 0x445566, 3, true);
-  createCar(75 - 24, 25 + 26, 0xaa4433, 3, true);
-  createCar(25 - 24, -75 + 26, 0x333333, 3, true);
+// archive.org CDX — CORS açık, çalışır. Eski snapshot URL'leri eski ismi taşır.
+async function archiveSnapshots(username) {
+  const cdx = `https://web.archive.org/cdx/search/cdx?url=t.me/${username}`
+            + `&output=json&limit=50&fl=timestamp,original,statuscode&collapse=digest`;
+  try {
+    const r = await fetch(cdx, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return { error: `HTTP ${r.status}` };
+    const rows = await r.json();
+    if (rows.length <= 1) return { snapshots: [] };
+    return {
+      snapshots: rows.slice(1).map(([ts, orig, sc]) => ({
+        zaman: ts, orijinal: orig, durum: sc,
+        link: `https://web.archive.org/web/${ts}/${orig}`,
+      })),
+    };
+  } catch (e) { return { error: e.message }; }
 }
 
-// ============ CONTROLS ============
-function setupControls(){
-  // Keyboard
-  document.addEventListener('keydown', e=>{
-    if(gameState !== 'playing') return;
-    switch(e.code){
-      case 'KeyW': input.f = 1; break;
-      case 'KeyS': input.b = 1; break;
-      case 'KeyA': input.l = 1; break;
-      case 'KeyD': input.r = 1; break;
-      case 'KeyR': startReload(); break;
-      case 'Space': e.preventDefault(); break;
-    }
-  });
-  document.addEventListener('keyup', e=>{
-    switch(e.code){
-      case 'KeyW': input.f = 0; break;
-      case 'KeyS': input.b = 0; break;
-      case 'KeyA': input.l = 0; break;
-      case 'KeyD': input.r = 0; break;
-    }
-  });
-
-  // Pointer lock
-  const canvas = document.getElementById('c');
-  canvas.addEventListener('click', ()=>{
-    if(gameState === 'playing' && !input.touch && document.pointerLockElement !== canvas){
-      canvas.requestPointerLock();
-    }
-  });
-  document.addEventListener('mousemove', e=>{
-    if(document.pointerLockElement === canvas && gameState === 'playing'){
-      player.yaw -= e.movementX * 0.0022;
-      player.pitch -= e.movementY * 0.0022;
-      player.pitch = Math.max(-1.4, Math.min(1.4, player.pitch));
-    }
-  });
-  document.addEventListener('mousedown', e=>{
-    if(gameState === 'playing' && !input.touch && e.button === 0) input.firing = true;
-  });
-  document.addEventListener('mouseup', e=>{
-    if(e.button === 0) input.firing = false;
-  });
-
-  // Touch controls
-  const joyZone = document.getElementById('joyZone');
-  const joyKnob = document.getElementById('joyKnob');
-  const lookZone = document.getElementById('lookZone');
-  const btnFire = document.getElementById('btnFire');
-  const btnReload = document.getElementById('btnReload');
-
-  let joyId = null;
-  let joyCenter = { x: 0, y: 0 };
-  const maxJoy = 48;
-
-  function onJoyStart(e){
-    const t = e.changedTouches[0];
-    joyId = t.identifier;
-    const r = joyZone.getBoundingClientRect();
-    joyCenter.x = r.left + r.width/2;
-    joyCenter.y = r.top + r.height/2;
-    updateJoy(t.clientX, t.clientY);
-    e.preventDefault();
-  }
-  function onJoyMove(e){
-    for(let i=0;i<e.changedTouches.length;i++){
-      const t = e.changedTouches[i];
-      if(t.identifier === joyId){ updateJoy(t.clientX, t.clientY); e.preventDefault(); break; }
-    }
-  }
-  function onJoyEnd(e){
-    for(let i=0;i<e.changedTouches.length;i++){
-      if(e.changedTouches[i].identifier === joyId){
-        joyId = null;
-        input.joyX = 0; input.joyY = 0;
-        joyKnob.style.transform = 'translate(-50%, -50%)';
-        e.preventDefault();
-        break;
-      }
-    }
-  }
-  function updateJoy(cx, cy){
-    let dx = cx - joyCenter.x;
-    let dy = cy - joyCenter.y;
-    const d = Math.sqrt(dx*dx + dy*dy);
-    if(d > maxJoy){ dx = dx/d*maxJoy; dy = dy/d*maxJoy; }
-    input.joyX = dx / maxJoy;
-    input.joyY = dy / maxJoy;
-    joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-  }
-  joyZone.addEventListener('touchstart', onJoyStart, { passive: false });
-  joyZone.addEventListener('touchmove', onJoyMove, { passive: false });
-  joyZone.addEventListener('touchend', onJoyEnd, { passive: false });
-  joyZone.addEventListener('touchcancel', onJoyEnd, { passive: false });
-
-  let lookId = null, lastX = 0, lastY = 0;
-  lookZone.addEventListener('touchstart', e=>{
-    const t = e.changedTouches[0];
-    lookId = t.identifier;
-    lastX = t.clientX; lastY = t.clientY;
-    e.preventDefault();
-  }, { passive: false });
-  lookZone.addEventListener('touchmove', e=>{
-    for(let i=0;i<e.changedTouches.length;i++){
-      const t = e.changedTouches[i];
-      if(t.identifier === lookId){
-        const dx = t.clientX - lastX;
-        const dy = t.clientY - lastY;
-        lastX = t.clientX; lastY = t.clientY;
-        player.yaw -= dx * 0.0055;
-        player.pitch -= dy * 0.0055;
-        player.pitch = Math.max(-1.4, Math.min(1.4, player.pitch));
-        e.preventDefault();
-        break;
-      }
-    }
-  }, { passive: false });
-  function onLookEnd(e){
-    for(let i=0;i<e.changedTouches.length;i++){
-      if(e.changedTouches[i].identifier === lookId){ lookId = null; e.preventDefault(); break; }
-    }
-  }
-  lookZone.addEventListener('touchend', onLookEnd, { passive: false });
-  lookZone.addEventListener('touchcancel', onLookEnd, { passive: false });
-
-  btnFire.addEventListener('touchstart', e=>{ input.firing = true; e.preventDefault(); }, { passive: false });
-  btnFire.addEventListener('touchend', e=>{ input.firing = false; e.preventDefault(); }, { passive: false });
-  btnFire.addEventListener('touchcancel', e=>{ input.firing = false; e.preventDefault(); }, { passive: false });
-  btnFire.addEventListener('mousedown', ()=>{ input.firing = true; });
-  btnFire.addEventListener('mouseup', ()=>{ input.firing = false; });
-
-  btnReload.addEventListener('touchstart', e=>{ startReload(); e.preventDefault(); }, { passive: false });
-  btnReload.addEventListener('click', ()=>{ if(!input.touch) startReload(); });
-
-  // Detect touch
-  window.addEventListener('touchstart', ()=>{
-    if(!input.touch){
-      input.touch = true;
-      document.getElementById('joyZone').style.display = 'block';
-      document.getElementById('lookZone').style.display = 'block';
-      document.getElementById('btnFire').style.display = 'flex';
-      document.getElementById('btnReload').style.display = 'flex';
-    }
-  }, { once: true });
-
-  window.addEventListener('resize', ()=>{
-    if(renderer && camera){
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    }
-  });
-  window.addEventListener('orientationchange', ()=>{
-    setTimeout(()=>{
-      if(renderer && camera){
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }
-    }, 200);
-  });
+// tgstat — CORS kapalı, proxy üzerinden.
+async function tgstat(username) {
+  const url = `https://tgstat.com/channel/@${username}`;
+  const p = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+  try {
+    const r = await fetch(p, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return { error: `HTTP ${r.status}` };
+    const html = await r.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return {
+      durum: 'ok',
+      isim: doc.querySelector('h1')?.textContent?.trim() || null,
+      not: 'ücretsiz kısım sınırlı — geçmiş isim değişiklikleri ücretli olabilir',
+    };
+  } catch (e) { return { error: e.message }; }
 }
 
-// ============ SHOOTING ============
-function shoot(){
-  if(player.reloading || player.fireCd > 0) return;
-  if(player.ammo <= 0){ playEmptyClick(); return; }
-  player.ammo--;
-  updateAmmoUI();
-  player.fireCd = 0.12;
-  player.recoil = 0.09;
-  playGlock();
+async function run() {
+  const username = $('#u').value.trim().replace(/^@/, '');
+  if (!username) return;
+  $('#go').disabled = true;
+  out.innerHTML = '';
+  card('t.me sayfası', '<span class="muted">çekiliyor…</span>');
 
-  // Muzzle flash
-  const fm = muzzleFlash.userData.mat;
-  fm.opacity = 1;
-  weaponLight.intensity = 3.0;
-  setTimeout(()=>{ fm.opacity = 0; weaponLight.intensity = 0; }, 50);
+  const [tme, arch, tg] = await Promise.all([
+    resolveTme(username),
+    archiveSnapshots(username),
+    tgstat(username),
+  ]);
 
-  // Raycast (no targets yet, just spark on walls)
-  raycaster.setFromCamera(new THREE.Vector2(0,0), camera);
-  const wallHits = raycaster.intersectObjects(scene.children, true);
-  for(let i=0;i<wallHits.length;i++){
-    const h = wallHits[i];
-    if(h.object === weaponGroup) continue;
-    if(h.object.parent === weaponGroup) continue;
-    if(h.distance < 1.5) continue;
-    // Bullet impact spark
-    const sp = new THREE.Mesh(
-      new THREE.SphereGeometry(0.05, 6, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffcc66 })
-    );
-    sp.position.copy(h.point);
-    scene.add(sp);
-    setTimeout(()=>scene.remove(sp), 200);
-    // Decal-like dot
-    const dot = new THREE.Mesh(
-      new THREE.CircleGeometry(0.04, 8),
-      new THREE.MeshBasicMaterial({ color: 0x111111 })
-    );
-    dot.position.copy(h.point);
-    dot.lookAt(camera.position);
-    dot.position.addScaledVector(h.face ? h.face.normal : new THREE.Vector3(0,1,0), 0.01);
-    scene.add(dot);
-    setTimeout(()=>scene.remove(dot), 8000);
-    break;
-  }
-}
+  out.innerHTML = '';
 
-function startReload(){
-  if(player.reloading || player.ammo === player.maxAmmo) return;
-  player.reloading = true;
-  player.reloadT = 1.4;
-  playReload();
-}
-
-function updateAmmoUI(){
-  document.getElementById('ammo').textContent = player.ammo + ' / ' + player.maxAmmo;
-}
-
-// ============ UPDATE ============
-function collide(x, z, radius){
-  for(const c of colliders){
-    const cx = Math.max(c.minX, Math.min(x, c.maxX));
-    const cz = Math.max(c.minZ, Math.min(z, c.maxZ));
-    const dx = x - cx, dz = z - cz;
-    const d = Math.sqrt(dx*dx + dz*dz);
-    if(d < radius){
-      if(d > 0.0001){
-        const push = radius - d;
-        x += (dx/d) * push;
-        z += (dz/d) * push;
-      } else {
-        // Push along smallest axis
-        const penL = x - c.minX, penR = c.maxX - x;
-        const penB = z - c.minZ, penF = c.maxZ - z;
-        const m = Math.min(penL, penR, penB, penF);
-        if(m === penL) x = c.minX - radius;
-        else if(m === penR) x = c.maxX + radius;
-        else if(m === penB) z = c.minZ - radius;
-        else z = c.maxZ + radius;
-      }
-    }
-  }
-  return { x, z };
-}
-
-function update(dt){
-  // Reload
-  if(player.reloading){
-    player.reloadT -= dt;
-    if(player.reloadT <= 0){
-      player.reloading = false;
-      player.ammo = player.maxAmmo;
-      updateAmmoUI();
-    }
-  }
-  if(player.fireCd > 0) player.fireCd -= dt;
-  if(player.recoil > 0) player.recoil = Math.max(0, player.recoil - dt * 0.4);
-
-  // Fire
-  if(input.firing && !player.reloading && player.fireCd <= 0) shoot();
-
-  // Movement
-  const fwdInput = -input.joyY + (input.f - input.b);
-  const strafeInput = input.joyX + (input.r - input.l);
-  const fx = -Math.sin(player.yaw);
-  const fz = -Math.cos(player.yaw);
-  const rx = Math.cos(player.yaw);
-  const rz = -Math.sin(player.yaw);
-  let vx = fx * fwdInput + rx * strafeInput;
-  let vz = fz * fwdInput + rz * strafeInput;
-  const vm = Math.sqrt(vx*vx + vz*vz);
-  if(vm > 1){ vx /= vm; vz /= vm; }
-
-  const speed = 4.5;
-  const moving = vm > 0.05;
-  if(moving){
-    const nx = player.pos.x + vx * speed * dt;
-    const nz = player.pos.z + vz * speed * dt;
-    const res = collide(nx, nz, 0.45);
-    player.pos.x = res.x;
-    player.pos.z = res.z;
-    player.bob += dt * 10;
+  // 1 — t.me
+  if (tme.html) {
+    const info = parseTme(tme.html);
+    card('1 · t.me sayfası', kv([
+      ['bulundu', info.bulundu ? '<span class="ok">evet</span>' : '<span class="err">hayır</span>'],
+      ['tür', info.tür],
+      ['isim', info.isim],
+      ['kullanıcı adı', info.kullanıcı_adı],
+      ['bio', info.bio],
+      ['extra', info.extra],
+      ['kaynak', `proxy: ${tme.proxy}`],
+    ]));
   } else {
-    player.bob += dt * 2;
+    card('1 · t.me sayfası', '<span class="err">CORS/proxy başarısız — sayfa çekilemedi</span>');
   }
 
-  // Camera
-  const bobY = moving ? Math.sin(player.bob) * 0.03 : Math.sin(player.bob) * 0.005;
-  const bobX = moving ? Math.cos(player.bob * 0.5) * 0.015 : 0;
-  camera.position.set(player.pos.x + bobX, 1.7 + bobY, player.pos.z);
-  camera.rotation.y = player.yaw;
-  camera.rotation.x = player.pitch;
-
-  // Weapon bob and recoil
-  const wbx = moving ? Math.sin(player.bob * 0.5) * 0.008 : Math.sin(player.bob * 0.5) * 0.002;
-  const wby = moving ? Math.sin(player.bob) * 0.008 : Math.sin(player.bob) * 0.002;
-  weaponGroup.position.set(0.22 + wbx, -0.24 + wby - player.recoil * 0.12, -0.48 + player.recoil * 0.22);
-  weaponGroup.rotation.x = player.recoil * 2.0;
-  weaponGroup.rotation.z = player.recoil * 0.4;
-
-  if(player.reloading){
-    const t = 1 - (player.reloadT / 1.4);
-    const curve = Math.sin(t * Math.PI);
-    weaponGroup.rotation.x = curve * 0.6;
-    weaponGroup.position.y -= curve * 0.15;
-    weaponGroup.position.z -= curve * 0.05;
+  // 2 — archive.org
+  if (arch.error) {
+    card('2 · archive.org snapshot', `<span class="err">${arch.error}</span>`);
+  } else if (!arch.snapshots.length) {
+    card('2 · archive.org snapshot', '<span class="muted">snapshot yok</span>');
+  } else {
+    const rows = arch.snapshots.map(s =>
+      `<a href="${s.link}" target="_blank">${s.zaman}</a> — ${s.orijinal} <span class="muted">(${s.durum})</span>`
+    ).join('<br>');
+    card('2 · archive.org snapshot', `<div class="v">${rows}</div>`);
   }
 
-  // Update NPCs
-  for(const npc of npcs){
-    const ud = npc.userData;
-    ud.turnTimer -= dt;
-    if(ud.turnTimer <= 0){
-      ud.dir = Math.random() * Math.PI * 2;
-      ud.turnTimer = 2 + Math.random() * 5;
-    }
-    // Move
-    const nx = npc.position.x + Math.cos(ud.dir) * ud.speed * dt;
-    const nz = npc.position.z + Math.sin(ud.dir) * ud.speed * dt;
-    // Stay on sidewalk-ish: just check colliders
-    let blocked = false;
-    for(const c of colliders){
-      if(nx > c.minX - 0.5 && nx < c.maxX + 0.5 && nz > c.minZ - 0.5 && nz < c.maxZ + 0.5){
-        blocked = true;
-        break;
-      }
-    }
-    if(!blocked){
-      npc.position.x = nx;
-      npc.position.z = nz;
-    } else {
-      ud.dir += Math.PI * 0.6 + Math.random() * Math.PI * 0.4;
-    }
-    // Face direction
-    npc.rotation.y = -ud.dir + Math.PI/2;
-    // Walk animation
-    ud.phase += dt * 6;
-    const legSwing = Math.sin(ud.phase) * 0.35;
-    const armSwing = Math.sin(ud.phase) * 0.3;
-    ud.legL.rotation.x = legSwing;
-    ud.legR.rotation.x = -legSwing;
-    ud.armL.rotation.x = -armSwing;
-    ud.armR.rotation.x = armSwing;
-    ud.shoeL.position.z = 0.02 + legSwing * 0.15;
-    ud.shoeR.position.z = 0.02 - legSwing * 0.15;
-    // Body bob
-    npc.position.y = Math.abs(Math.sin(ud.phase)) * 0.03;
+  // 3 — tgstat
+  if (tg.error) {
+    card('3 · tgstat', `<span class="err">${tg.error}</span>`);
+  } else {
+    card('3 · tgstat', kv([
+      ['isim', tg.isim],
+      ['not', tg.not],
+    ]));
   }
 
-  // Update cars
-  for(const car of cars){
-    if(car.parked) continue;
-    if(car.direction === 0){ car.mesh.position.x += car.speed * dt; }
-    else if(car.direction === 1){ car.mesh.position.x -= car.speed * dt; }
-    else if(car.direction === 2){ car.mesh.position.z += car.speed * dt; }
-    else if(car.direction === 3){ car.mesh.position.z -= car.speed * dt; }
-    // Wrap around
-    const lim = 130;
-    if(car.mesh.position.x > lim) car.mesh.position.x = -lim;
-    if(car.mesh.position.x < -lim) car.mesh.position.x = lim;
-    if(car.mesh.position.z > lim) car.mesh.position.z = -lim;
-    if(car.mesh.position.z < -lim) car.mesh.position.z = lim;
-    // Wheel rotation
-    for(const w of car.wheels){
-      w.rotation.x += car.speed * dt * 2.5;
-    }
-  }
+  $('#go').disabled = false;
 }
 
-// ============ GAME LOOP ============
-function animate(){
-  requestAnimationFrame(animate);
-  if(gameState === 'playing'){
-    const dt = Math.min(clock.getDelta(), 0.05);
-    update(dt);
-    renderer.render(scene, camera);
-  }
-}
-
-// ============ START ============
-function startGame(){
-  initAudio();
-  resumeAudio();
-  document.getElementById('start').style.display = 'none';
-  document.getElementById('hud').style.display = 'block';
-  document.getElementById('cross').style.display = 'block';
-  document.getElementById('ammo').style.display = 'block';
-  document.getElementById('info').style.display = 'block';
-
-  if(!scene){
-    initThree();
-    updateAmmoUI();
-    animate();
-  }
-
-  gameState = 'playing';
-  player.pos.set(0, 1.7, 0);
-  player.yaw = 0;
-  player.pitch = 0;
-  player.ammo = 17;
-  player.reloading = false;
-  updateAmmoUI();
-
-  if(input.touch){
-    document.getElementById('joyZone').style.display = 'block';
-    document.getElementById('lookZone').style.display = 'block';
-    document.getElementById('btnFire').style.display = 'flex';
-    document.getElementById('btnReload').style.display = 'flex';
-  }
-}
-
-document.getElementById('startBtn').addEventListener('click', startGame);
-document.getElementById('startBtn').addEventListener('touchstart', e=>{
-  e.preventDefault();
-  startGame();
-}, { passive: false });
-
-})();
+$('#go').addEventListener('click', run);
+$('#u').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 </script>
 </body>
 </html>
