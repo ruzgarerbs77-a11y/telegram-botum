@@ -7,24 +7,6 @@
   <meta name="theme-color" content="#0f172a" />
   <title>Rio Açık Dünya 3D</title>
   <link rel="stylesheet" href="./style.css" />
-  <script>
-    // game.js yüklenemezse veya hata olursa ekranda göster ve başlatmayı aç
-    (function () {
-      function showErr(msg) {
-        var el = document.getElementById('loading-text');
-        if (el) el.textContent = 'Hata: ' + msg;
-        var btn = document.getElementById('start-btn');
-        if (btn) btn.disabled = false;
-      }
-      window.addEventListener('error', function (e) {
-        showErr(e.message || 'Dosya yüklenemedi (game.js/style.css kontrol et)');
-      });
-      window.addEventListener('unhandledrejection', function (e) {
-        var m = e && e.reason && e.reason.message ? e.reason.message : 'Bilinmeyen hata';
-        showErr(m);
-      });
-    })();
-  </script>
 </head>
 <body>
 
@@ -34,13 +16,8 @@
       <div class="badge">LOW-POLY AKSİYON</div>
       <h1>RIO 3D</h1>
       <p class="subtitle">Açık Dünya • FPS / TPS • Hedef Avı</p>
-
-      <div class="loading-box">
-        <div class="loading-bar"><div id="loading-fill"></div></div>
-        <div id="loading-text">Modeller yükleniyor... (0/6)</div>
-      </div>
-
-      <button id="start-btn" class="btn btn-primary" disabled>OYUNA BAŞLA</button>
+      <div id="loading-text" style="font-size:12px;color:#38bdf8;min-height:18px;margin-bottom:10px;">Hazır!</div>
+      <button id="start-btn" class="btn btn-primary">OYUNA BAŞLA</button>
       <button id="open-settings-btn" class="btn btn-secondary">AYARLAR</button>
       <button id="open-controls-btn" class="btn btn-secondary">BUTON AYARLARI</button>
     </div>
@@ -50,7 +27,6 @@
   <div id="settings-screen" class="overlay hidden">
     <div class="card">
       <h1>AYARLAR</h1>
-
       <div class="setting-row">
         <label>Kamera Modu</label>
         <div class="toggle-group">
@@ -58,12 +34,10 @@
           <button id="mode-tps" class="toggle-btn">TPS (Karakter)</button>
         </div>
       </div>
-
       <div class="setting-row">
         <label>Dönüş Hassasiyeti <span id="sens-val">1.0</span></label>
         <input id="sens-slider" type="range" min="0.4" max="2.4" step="0.1" value="1.0" />
       </div>
-
       <div class="setting-row">
         <label>Ateş Modu</label>
         <div class="toggle-group">
@@ -71,15 +45,13 @@
           <button id="auto-off" class="toggle-btn">TEK TEK</button>
         </div>
       </div>
-
       <div class="setting-row">
-        <label>Silah Yönü (Ters Gelirse)</label>
+        <label>Silah Yönü</label>
         <div class="toggle-group">
           <button id="gun-rot-normal" class="toggle-btn active">NORMAL</button>
           <button id="gun-rot-flip" class="toggle-btn">TERS ÇEVİR</button>
         </div>
       </div>
-
       <div class="setting-row">
         <label>Ses Efektleri</label>
         <div class="toggle-group">
@@ -87,7 +59,6 @@
           <button id="sound-off" class="toggle-btn">KAPALI</button>
         </div>
       </div>
-
       <button id="back-from-settings" class="btn btn-primary">KAYDET & DÖN</button>
     </div>
   </div>
@@ -96,39 +67,33 @@
   <div id="controls-screen" class="overlay hidden">
     <div class="card">
       <h1>BUTON AYARLARI</h1>
-
       <div class="setting-row">
         <label>Buton Boyutu <span id="btn-scale-val">100%</span></label>
         <input id="btn-scale-slider" type="range" min="0.7" max="1.35" step="0.05" value="1.0" />
       </div>
-
       <div class="setting-row">
         <label>Buton Şeffaflığı <span id="btn-alpha-val">85%</span></label>
         <input id="btn-alpha-slider" type="range" min="0.3" max="1.0" step="0.05" value="0.85" />
       </div>
-
       <button id="back-from-controls" class="btn btn-primary">KAYDET & DÖN</button>
     </div>
   </div>
 
-  <!-- OYUN İÇİ HUD -->
+  <!-- HUD -->
   <div id="hud" class="hidden">
     <div id="top-bar">
       <div class="hud-left">
         <div class="hud-pill" id="fps-counter">FPS: --</div>
         <div class="hud-pill score-pill" id="score-pill">SKOR: 0</div>
       </div>
-
       <div class="hud-center">
         <div class="hud-pill" id="ammo-pill">MERMİ: ∞</div>
       </div>
-
       <div class="hud-right">
         <button id="mode-toggle-hud" class="hud-pill clickable">FPS</button>
         <button id="pause-btn">MENÜ</button>
       </div>
     </div>
-
     <div id="crosshair">
       <span class="ch-line ch-top"></span>
       <span class="ch-line ch-bottom"></span>
@@ -137,18 +102,13 @@
       <span class="ch-dot"></span>
       <span id="hitmarker"></span>
     </div>
-
     <div id="toast-container"></div>
   </div>
 
-  <!-- DOKUNMATİK KONTROLLER -->
+  <!-- DOKUNMATİK -->
   <div id="touch-controls" class="hidden">
     <div id="look-zone"></div>
-
-    <div id="joy-base">
-      <div id="joy-stick"></div>
-    </div>
-
+    <div id="joy-base"><div id="joy-stick"></div></div>
     <div id="action-pad">
       <button id="btn-jump" class="act-btn">ZIPLA</button>
       <button id="btn-run" class="act-btn">KOŞ</button>
