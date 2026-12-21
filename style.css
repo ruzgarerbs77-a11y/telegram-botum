@@ -24,11 +24,9 @@ canvas {
   height: 100%;
 }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 
-/* === MENÜ & MODALLAR === */
+/* === MENÜ === */
 .overlay {
   position: fixed;
   inset: 0;
@@ -85,9 +83,7 @@ h1 {
   color: #94a3b8;
 }
 
-.loading-box {
-  margin: 14px 0 16px;
-}
+.loading-box { margin: 14px 0 16px; }
 
 .loading-bar {
   width: 100%;
@@ -123,15 +119,8 @@ h1 {
   cursor: pointer;
   transition: transform 0.12s ease, opacity 0.2s ease;
 }
-
-.btn:active {
-  transform: scale(0.97);
-}
-
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-primary {
   background: linear-gradient(135deg, #0ea5e9, #2563eb);
@@ -145,10 +134,7 @@ h1 {
   border: 1px solid rgba(148, 163, 184, 0.25);
 }
 
-.setting-row {
-  text-align: left;
-  margin: 13px 0;
-}
+.setting-row { text-align: left; margin: 13px 0; }
 
 .setting-row label {
   display: flex;
@@ -165,10 +151,7 @@ input[type="range"] {
   height: 24px;
 }
 
-.toggle-group {
-  display: flex;
-  gap: 8px;
-}
+.toggle-group { display: flex; gap: 8px; }
 
 .toggle-btn {
   flex: 1;
@@ -188,12 +171,12 @@ input[type="range"] {
   border-color: #38bdf8;
 }
 
-/* === OYUN İÇİ HUD === */
+/* === HUD (DOKUNMATİK KATMANIN ÜSTÜNDE) === */
 #hud {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 10;
+  z-index: 26;
 }
 
 #top-bar {
@@ -205,18 +188,21 @@ input[type="range"] {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  pointer-events: none;
 }
 
 .hud-left, .hud-right {
   display: flex;
   align-items: center;
   gap: 6px;
+  pointer-events: none;
 }
 
 .hud-center {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .hud-pill {
@@ -230,16 +216,17 @@ input[type="range"] {
   font-weight: 800;
   color: #fff;
   white-space: nowrap;
+  pointer-events: none;
+}
+
+.hud-pill.clickable {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .score-pill {
   border-color: rgba(250, 204, 21, 0.45);
   color: #fde047;
-}
-
-.clickable {
-  pointer-events: auto;
-  cursor: pointer;
 }
 
 #pause-btn {
@@ -263,6 +250,7 @@ input[type="range"] {
   height: 26px;
   transform: translate(-50%, -50%);
   transition: transform 0.08s ease;
+  pointer-events: none;
 }
 
 .ch-line {
@@ -273,18 +261,8 @@ input[type="range"] {
   transition: all 0.08s ease;
 }
 
-.ch-top, .ch-bottom {
-  width: 2px;
-  height: 7px;
-  left: 12px;
-}
-
-.ch-left, .ch-right {
-  width: 7px;
-  height: 2px;
-  top: 12px;
-}
-
+.ch-top, .ch-bottom { width: 2px; height: 7px; left: 12px; }
+.ch-left, .ch-right { width: 7px; height: 2px; top: 12px; }
 .ch-top { top: 0; }
 .ch-bottom { bottom: 0; }
 .ch-left { left: 0; }
@@ -292,18 +270,14 @@ input[type="range"] {
 
 .ch-dot {
   position: absolute;
-  top: 11px;
-  left: 11px;
-  width: 4px;
-  height: 4px;
+  top: 11px; left: 11px;
+  width: 4px; height: 4px;
   background: #38bdf8;
   border-radius: 50%;
   box-shadow: 0 0 4px #000;
 }
 
-#crosshair.firing {
-  transform: translate(-50%, -50%) scale(1.35);
-}
+#crosshair.firing { transform: translate(-50%, -50%) scale(1.35); }
 
 #hitmarker {
   position: absolute;
@@ -315,12 +289,9 @@ input[type="range"] {
     linear-gradient(45deg, transparent 45%, #ef4444 45%, #ef4444 55%, transparent 55%),
     linear-gradient(-45deg, transparent 45%, #ef4444 45%, #ef4444 55%, transparent 55%);
 }
+#hitmarker.show { opacity: 1; }
 
-#hitmarker.show {
-  opacity: 1;
-}
-
-/* === BİLDİRİM TOAST === */
+/* === TOAST === */
 #toast-container {
   position: absolute;
   top: 72px;
@@ -330,6 +301,7 @@ input[type="range"] {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  pointer-events: none;
 }
 
 .toast {
@@ -348,7 +320,6 @@ input[type="range"] {
   from { opacity: 0; transform: translateY(-8px) scale(0.9); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
 @keyframes toastOut {
   to { opacity: 0; transform: translateY(-8px) scale(0.95); }
 }
@@ -368,7 +339,7 @@ input[type="range"] {
   width: 55%;
   height: 100%;
   pointer-events: auto;
-  z-index: 18;
+  z-index: 15;
 }
 
 #joy-base {
@@ -441,24 +412,13 @@ input[type="range"] {
   background: rgba(56, 189, 248, 0.92);
   transform: scale(0.94);
 }
-
 .act-btn.fire.active {
   background: rgba(220, 38, 38, 1);
   transform: scale(0.94);
 }
 
 @media (max-width: 420px) {
-  .hud-pill {
-    padding: 5px 8px;
-    font-size: 11px;
-  }
-  .act-btn {
-    width: 58px;
-    height: 58px;
-    font-size: 11px;
-  }
-  .act-btn.fire {
-    width: 126px;
-    height: 52px;
-  }
+  .hud-pill { padding: 5px 8px; font-size: 11px; }
+  .act-btn { width: 58px; height: 58px; font-size: 11px; }
+  .act-btn.fire { width: 126px; height: 52px; }
 }
