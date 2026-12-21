@@ -5,18 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Rio Açık Dünya 3D</title>
+  <title>Rio PvP 3D</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
 
-  <!-- ANA MENÜ -->
+  <!-- GİRİŞ / MENÜ -->
   <div id="menu-screen" class="overlay">
     <div class="card">
-      <div class="badge">LOW-POLY AKSİYON</div>
-      <h1>RIO 3D</h1>
-      <p class="subtitle">Açık Dünya • FPS / TPS • Hedef Avı</p>
+      <div class="badge">PVP • LOW-POLY</div>
+      <h1>RIO PVP</h1>
+      <p class="subtitle">Boş PvP Alanı • Telefon • Silah • Motor</p>
+
+      <div class="setting-row">
+        <label>Oyuncu Adı</label>
+        <input id="name-input" class="text-input" type="text" maxlength="14" placeholder="Örn: Kanka" value="Oyuncu" />
+      </div>
+
+      <div class="setting-row">
+        <label>Online Sunucu (Opsiyonel)</label>
+        <input id="server-input" class="text-input" type="text" placeholder="wss://sunucun.com/ws" />
+        <div class="mini-note">Boş bırakırsan botlarla yerel PvP oynarsın.</div>
+      </div>
+
       <div id="loading-text" style="font-size:12px;color:#38bdf8;min-height:18px;margin-bottom:10px;">Hazır!</div>
+
       <button id="start-btn" class="btn btn-primary">OYUNA BAŞLA</button>
       <button id="open-settings-btn" class="btn btn-secondary">AYARLAR</button>
       <button id="open-controls-btn" class="btn btn-secondary">BUTON AYARLARI</button>
@@ -27,13 +40,6 @@
   <div id="settings-screen" class="overlay hidden">
     <div class="card">
       <h1>AYARLAR</h1>
-      <div class="setting-row">
-        <label>Kamera Modu</label>
-        <div class="toggle-group">
-          <button id="mode-fps" class="toggle-btn active">FPS (Silah)</button>
-          <button id="mode-tps" class="toggle-btn">TPS (Karakter)</button>
-        </div>
-      </div>
       <div class="setting-row">
         <label>Dönüş Hassasiyeti <span id="sens-val">1.0</span></label>
         <input id="sens-slider" type="range" min="0.4" max="2.4" step="0.1" value="1.0" />
@@ -79,6 +85,35 @@
     </div>
   </div>
 
+  <!-- TELEFON UYGULAMASI -->
+  <div id="phone-screen" class="phone hidden">
+    <div class="phone-frame">
+      <div class="phone-header">
+        <span id="phone-title">RIO PHONE</span>
+        <button id="phone-close">KAPAT</button>
+      </div>
+      <div class="phone-tabs">
+        <button id="tab-vehicle" class="phone-tab active">ARAÇ ÇAĞIR</button>
+        <button id="tab-shop" class="phone-tab">SİLAH AL</button>
+        <button id="tab-bag" class="phone-tab">ÇANTA</button>
+      </div>
+      <div class="phone-body">
+        <div id="panel-vehicle" class="phone-panel">
+          <p class="mini-note">Alanda 2 motor çağır. Binip sürebilirsin.</p>
+          <button id="call-moto" class="btn btn-primary">MOTOR ÇAĞIR (2 ADET)</button>
+        </div>
+        <div id="panel-shop" class="phone-panel hidden">
+          <button class="shop-item" data-gun="glock">Glock 19 — Ücretsiz</button>
+          <button class="shop-item" data-gun="smg">SMG — Ücretsiz</button>
+          <button class="shop-item" data-gun="rifle">Tüfek — Ücretsiz</button>
+        </div>
+        <div id="panel-bag" class="phone-panel hidden">
+          <div id="bag-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div id="top-bar">
@@ -87,10 +122,10 @@
         <div class="hud-pill score-pill" id="score-pill">SKOR: 0</div>
       </div>
       <div class="hud-center">
-        <div class="hud-pill" id="ammo-pill">MERMİ: ∞</div>
+        <div class="hud-pill" id="ammo-pill">MERMİ: --</div>
       </div>
       <div class="hud-right">
-        <button id="mode-toggle-hud" class="hud-pill clickable">FPS</button>
+        <button id="phone-btn" class="hud-pill clickable">TELEFON</button>
         <button id="pause-btn">MENÜ</button>
       </div>
     </div>
