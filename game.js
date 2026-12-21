@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS = {
   }
 };
 
-const SETTINGS_KEY = 'rio3d_settings';
+const SETTINGS_KEY = 'rio3d_settings_v2';
 
 function loadSettings() {
   const d = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -40,110 +40,47 @@ function saveSettings() {
 const settings = loadSettings();
 
 /* ============================================================
-   SAHNE
+   SAHNE — GÖKYÜZÜ + IŞIK GARANTİLİ
    ============================================================ */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#7dd3fc');
-scene.fog = new THREE.Fog('#bae6fd', 140, 620);
+scene.background = new THREE.Color(0x7dd3fc);
+scene.fog = new THREE.Fog(0xbae6fd, 160, 700);
 
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 1500);
+const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 2000);
+camera.position.set(0, 1.62, 0);
 scene.add(camera);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  alpha: false
+});
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.5));
-const sun = new THREE.DirectionalLight(0xfffbeb, 1.6);
-sun.position.set(60, 110, 45);
+// Işıklar
+const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x475569, 1.55);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfffbeb, 1.8);
+sun.position.set(80, 140, 60);
 scene.add(sun);
 
-/* ============================================================
-   DÜMDÜZ SONSUZ ZEMİN
-   ============================================================ */
-function makeGroundTexture() {
-  const size = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d');
+const fill = new THREE.DirectionalLight(0xbae6fd, 0.55);
+fill.position.set(-60, 40, -40);
+scene.add(fill);
 
-  g.fillStyle = '#3d4450';
-  g.fillRect(0, 0, size, size);
-
-  for (let i = 0; i < 4000; i++) {
-    const x = Math.random() * size;
-    const y = Math.random() * size;
-    g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
-    g.fillRect(x, y, 2, 2);
-  }
-
-  g.strokeStyle = 'rgba(255,255,255,0.11)';
-  g.lineWidth = 3;
-  g.strokeRect(0, 0, size, size);
-
-  g.strokeStyle = 'rgba(255,255,255,0.05)';
-  g.lineWidth = 1;
-  g.beginPath();
-  g.moveTo(size / 2, 0); g.lineTo(size / 2, size);
-  g.moveTo(0, size / 2); g.lineTo(size, size / 2);
-  g.stroke();
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-const GROUND_SIZE = 4000;
-const ARENA_RADIUS = 900;
-
-const groundTex = makeGroundTexture();
-groundTex.repeat.set(GROUND_SIZE / 4, GROUND_SIZE / 4);
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE),
-  new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96, metalness: 0.0 })
+// Güneş diski (görsel)
+const sunDisc = new THREE.Mesh(
+  new THREE.SphereGeometry(18, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0xfff8dc, fog: false })
 );
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = 0;
-scene.add(ground);
-
-function clampToArena(pos) {
-  const d = Math.hypot(pos.x, pos.z);
-  if (d > ARENA_RADIUS) {
-    const k = ARENA_RADIUS / d;
-    pos.x *= k;
-    pos.z *= k;
-  }
-}
-
-/* ============================================================
-   OYUNCU RIG
-   ============================================================ */
-const player = new THREE.Group();
-player.position.set(0, 0, 0);
-scene.add(player);
-
-const fpsRig = new THREE.Group();
-camera.add(fpsRig);
-
-const muzzleLight = new THREE.PointLight(0xffb703, 0, 10);
-muzzleLight.position.set(0.24, -0.16, -0.75);
-fpsRig.add(muzzleLight);
-
-const flashMat = new THREE.MeshBasicMaterial({
-  color: 0xffd166,
-  transparent: true,
-  opacity: 0,
-  side: THREE.DoubleSide,
-  depthWrite: false
-});
-const muzzleFlash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), flashMat);
-muzzleFlash.position.set(0.24, -0.14, -0.72);
-fpsRig.add(muzzleFlash);
+sunDisc.position.set(320, 260, -520);
+scene.add(sunDisc);
 
 /* ============================================================
    YÜKLEME
@@ -152,7 +89,7 @@ const loadingText = document.getElementById('loading-text');
 const loadingFill = document.getElementById('loading-fill');
 const startBtn = document.getElementById('start-btn');
 
-const TOTAL_FILES = 3; // gun.glb + fps.glb + motor.glb
+const TOTAL_FILES = 5; // city + gun + fps + motor + (sesler)
 const failedFiles = [];
 let gameReady = false;
 
@@ -197,6 +134,205 @@ setTimeout(() => {
 }, 12000);
 
 const loader = new GLTFLoader(manager);
+
+/* ============================================================
+   ARENA SINIRI / YEDEK ZEMİN
+   ============================================================ */
+const ARENA_RADIUS = 130;
+let cityLoaded = false;
+
+function createBackupGround() {
+  const size = 1200;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#3d4450';
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 3000; i++) {
+    g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
+    g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  g.strokeStyle = 'rgba(255,255,255,0.12)';
+  g.lineWidth = 3;
+  g.strokeRect(0, 0, 256, 256);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(size / 6, size / 6);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.96, metalness: 0 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0;
+  ground.name = 'backupGround';
+  ground.visible = false;
+  scene.add(ground);
+  return ground;
+}
+const backupGround = createBackupGround();
+
+function clampToArena(pos) {
+  const d = Math.hypot(pos.x, pos.z);
+  if (d > ARENA_RADIUS) {
+    const k = ARENA_RADIUS / d;
+    pos.x *= k;
+    pos.z *= k;
+  }
+}
+
+/* ============================================================
+   ŞEHİR (city.glb) — TEKRAR AÇILDI
+   ============================================================ */
+const cityColliders = [];
+
+function buildCityColliders(city) {
+  cityColliders.length = 0;
+  city.updateMatrixWorld(true);
+
+  city.traverse((child) => {
+    if (!child.isMesh || !child.geometry) return;
+
+    const box = new THREE.Box3().setFromObject(child);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+
+    if (size.y < 1.2) return;
+    if (size.y > 80) return;
+    if (Math.max(size.x, size.z) > 60) return;
+    if (Math.max(size.x, size.z) < 0.4) return;
+
+    cityColliders.push({ box });
+  });
+  console.log(`[Collision] ${cityColliders.length} bina çarpışma kutusu.`);
+}
+
+function collidesAt(pos) {
+  if (cityColliders.length === 0) return false;
+  const r = 0.42;
+  const yMin = pos.y + 0.15;
+  const yMax = pos.y + 1.7;
+
+  for (let i = 0; i < cityColliders.length; i++) {
+    const b = cityColliders[i].box;
+    if (b.max.y < yMin) continue;
+    if (b.min.y > yMax) continue;
+    if (pos.x + r < b.min.x) continue;
+    if (pos.x - r > b.max.x) continue;
+    if (pos.z + r < b.min.z) continue;
+    if (pos.z - r > b.max.z) continue;
+    return true;
+  }
+  return false;
+}
+
+function isPointInBuilding(x, y, z) {
+  for (let i = 0; i < cityColliders.length; i++) {
+    const b = cityColliders[i].box;
+    if (x > b.min.x && x < b.max.x &&
+        y > b.min.y && y < b.max.y &&
+        z > b.min.z && z < b.max.z) return true;
+  }
+  return false;
+}
+
+function findClearSpawn() {
+  if (!collidesAt({ x: 0, y: 0, z: 0 })) return;
+  for (let r = 3; r < 90; r += 3) {
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      if (!collidesAt({ x, y: 0, z })) {
+        player.position.set(x, 0, z);
+        console.log(`[Spawn] Güvenli nokta: (${x.toFixed(1)}, 0, ${z.toFixed(1)})`);
+        return;
+      }
+    }
+  }
+}
+
+/* ---------- OYUNCU RIG (city'den önce tanımlı olmalı) ---------- */
+const player = new THREE.Group();
+player.position.set(0, 0, 0);
+scene.add(player);
+
+const fpsRig = new THREE.Group();
+camera.add(fpsRig);
+
+const muzzleLight = new THREE.PointLight(0xffb703, 0, 10);
+muzzleLight.position.set(0.24, -0.16, -0.75);
+fpsRig.add(muzzleLight);
+
+const flashMat = new THREE.MeshBasicMaterial({
+  color: 0xffd166,
+  transparent: true,
+  opacity: 0,
+  side: THREE.DoubleSide,
+  depthWrite: false
+});
+const muzzleFlash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), flashMat);
+muzzleFlash.position.set(0.24, -0.14, -0.72);
+fpsRig.add(muzzleFlash);
+
+/* ---------- city.glb yükle ---------- */
+loader.load(
+  './city.glb',
+  (gltf) => {
+    const city = gltf.scene;
+    city.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(city);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+
+    const targetSpan = 230;
+    const scale = targetSpan / Math.max(size.x, size.z, 1);
+    city.scale.setScalar(scale);
+    city.updateMatrixWorld(true);
+
+    const scaledBox = new THREE.Box3().setFromObject(city);
+    const center = new THREE.Vector3();
+    scaledBox.getCenter(center);
+
+    city.position.x -= center.x;
+    city.position.z -= center.z;
+    city.position.y = 0;
+    scene.add(city);
+    city.updateMatrixWorld(true);
+
+    // Zemin hizalama
+    const rayOrigin = new THREE.Vector3(player.position.x, 500, player.position.z);
+    const rayDir = new THREE.Vector3(0, -1, 0);
+    const ray = new THREE.Raycaster(rayOrigin, rayDir, 0, 1000);
+    const hits = ray.intersectObject(city, true);
+
+    if (hits.length > 0) {
+      const hitY = hits[0].point.y;
+      const groundY = scaledBox.min.y;
+      if (Math.abs(hitY - groundY) < 8) city.position.y -= hitY;
+      else city.position.y -= groundY;
+    } else {
+      city.position.y -= scaledBox.min.y;
+    }
+
+    city.updateMatrixWorld(true);
+    player.position.y = 0;
+
+    buildCityColliders(city);
+    findClearSpawn();
+
+    backupGround.visible = false;
+    cityLoaded = true;
+  },
+  undefined,
+  (err) => {
+    console.warn('city.glb yüklenemedi, düz zemin kullanılıyor:', err);
+    backupGround.visible = true;
+  }
+);
 
 /* ============================================================
    SİLAH + KOL + MOTOR NORMALİZASYONU
@@ -312,7 +448,6 @@ function buildProceduralArms(gunGroup) {
   return group;
 }
 
-/* ---------- gun.glb ---------- */
 loader.load(
   './gun.glb',
   (gltf) => {
@@ -331,7 +466,6 @@ loader.load(
   (err) => console.warn('gun.glb yüklenemedi:', err)
 );
 
-/* ---------- fps.glb (birinci şahıs kollar) ---------- */
 loader.load(
   './fps.glb',
   (gltf) => {
@@ -343,7 +477,6 @@ loader.load(
     box.getSize(size);
     const maxDim = Math.max(size.x, size.y, size.z, 0.001);
 
-    // Çok büyük/küçükse ölçekle
     if (maxDim > 3) arms.scale.multiplyScalar(2.5 / maxDim);
     else if (maxDim < 0.35) arms.scale.multiplyScalar(1.1 / maxDim);
 
@@ -352,14 +485,12 @@ loader.load(
     const c = new THREE.Vector3();
     box.getCenter(c);
 
-    // Kameranın alt-sağına yerleştir
     arms.position.x -= c.x;
     arms.position.z -= c.z + 0.18;
     arms.position.y -= box.min.y + 0.42;
 
     fpsRig.add(arms);
     fpsArmsLoaded = true;
-
     if (procArmsGroup) procArmsGroup.visible = false;
   },
   undefined,
@@ -367,12 +498,8 @@ loader.load(
 );
 
 function applyGunOrientation() {
-  if (fpsGunModel) {
-    fpsGunModel.rotation.y = settings.gunFlip ? Math.PI : 0;
-  }
-  if (fpsGunPivot) {
-    fpsGunPivot.position.x = settings.gunFlip ? -0.23 : 0.23;
-  }
+  if (fpsGunModel) fpsGunModel.rotation.y = settings.gunFlip ? Math.PI : 0;
+  if (fpsGunPivot) fpsGunPivot.position.x = settings.gunFlip ? -0.23 : 0.23;
 }
 
 /* ---------- motor.glb ---------- */
@@ -512,23 +639,31 @@ function createTargetMesh() {
 }
 
 function randomTargetSpawnPosition() {
-  const angle = (Math.random() - 0.5) * Math.PI * 1.3;
-  const dist = 16 + Math.random() * 40;
-  const fx = -Math.sin(yaw);
-  const fz = -Math.cos(yaw);
-  const rx = Math.cos(yaw);
-  const rz = -Math.sin(yaw);
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const angle = (Math.random() - 0.5) * Math.PI * 1.3;
+    const dist = 16 + Math.random() * 40;
+    const fx = -Math.sin(yaw);
+    const fz = -Math.cos(yaw);
+    const rx = Math.cos(yaw);
+    const rz = -Math.sin(yaw);
 
-  let x = player.position.x + fx * dist + rx * Math.sin(angle) * 14;
-  let z = player.position.z + fz * dist + rz * Math.sin(angle) * 14;
+    let x = player.position.x + fx * dist + rx * Math.sin(angle) * 14;
+    let z = player.position.z + fz * dist + rz * Math.sin(angle) * 14;
+    const y = 2.2 + Math.random() * 3.2;
 
-  const d = Math.hypot(x, z);
-  if (d > ARENA_RADIUS - 20) {
-    const k = (ARENA_RADIUS - 20) / d;
-    x *= k; z *= k;
+    const d = Math.hypot(x, z);
+    if (d > ARENA_RADIUS - 15) {
+      const k = (ARENA_RADIUS - 15) / d;
+      x *= k; z *= k;
+    }
+
+    if (!isPointInBuilding(x, y, z)) return { x, y, z };
   }
-
-  return { x, y: 2.2 + Math.random() * 3.2, z };
+  return {
+    x: player.position.x - Math.sin(yaw) * 20,
+    y: 3,
+    z: player.position.z - Math.cos(yaw) * 20
+  };
 }
 
 function initTargets() {
@@ -723,7 +858,7 @@ function playExplosionSound() {
   osc.stop(now + 0.3);
 }
 
-/* ---------- Motor sesi (loop) ---------- */
+/* ---------- Motor sesi ---------- */
 let engine = { source: null, gain: null };
 
 function startEngine() {
@@ -786,7 +921,6 @@ let recoilPitchKick = 0;
 let cameraShake = 0;
 let bobTimer = 0;
 
-/* ---------- Motor durumu ---------- */
 let bikeMounted = false;
 let mountCooldown = 0;
 let editingPositions = false;
@@ -862,8 +996,14 @@ function applyButtonStyle() {
   }
 }
 
+function resetButtonPositions() {
+  settings.buttons = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.buttons));
+  applyButtonPositions();
+  saveSettings();
+}
+
 /* ============================================================
-   UI OLUŞTURMA / BAĞLAMA
+   UI / MENÜ
    ============================================================ */
 const comboPill = document.createElement('div');
 comboPill.id = 'combo-pill';
@@ -942,6 +1082,8 @@ document.getElementById('back-from-controls').onclick = () => {
   applyButtonStyle();
 };
 
+document.getElementById('reset-pos-btn').onclick = resetButtonPositions;
+
 /* ---------- Pozisyon Düzenleme ---------- */
 function startPositionEditing() {
   editingPositions = true;
@@ -970,7 +1112,6 @@ function stopPositionEditing() {
 document.getElementById('open-pos-editor').onclick = startPositionEditing;
 document.getElementById('pos-editor-done').onclick = stopPositionEditing;
 
-/* ---------- Sürükle-Bırak ---------- */
 let dragPointer = null;
 
 function attachDrag(el, key) {
@@ -1503,6 +1644,59 @@ function updateBikeHud() {
 }
 
 /* ============================================================
+   HAREKET (ÇARPIŞMALI)
+   ============================================================ */
+function tryMovePlayer(dx, dz) {
+  const p = player.position;
+
+  if (cityColliders.length === 0) {
+    p.x += dx; p.z += dz;
+    clampToArena(p);
+    return;
+  }
+
+  // Tam adım
+  if (!collidesAt({ x: p.x + dx, y: p.y, z: p.z + dz })) {
+    p.x += dx; p.z += dz;
+    clampToArena(p);
+    return;
+  }
+
+  // X ekseninde kay
+  if (dx !== 0 && !collidesAt({ x: p.x + dx, y: p.y, z: p.z })) {
+    p.x += dx;
+  }
+  // Z ekseninde kay
+  if (dz !== 0 && !collidesAt({ x: p.x, y: p.y, z: p.z + dz })) {
+    p.z += dz;
+  }
+  clampToArena(p);
+}
+
+function tryMoveBike(dx, dz) {
+  const p = bike.pos;
+
+  if (cityColliders.length === 0) {
+    p.x += dx; p.z += dz;
+    clampToArena(p);
+    return;
+  }
+
+  if (!collidesAt({ x: p.x + dx, y: 0, z: p.z + dz })) {
+    p.x += dx; p.z += dz;
+    clampToArena(p);
+    return;
+  }
+
+  if (dx !== 0 && !collidesAt({ x: p.x + dx, y: 0, z: p.z })) p.x += dx;
+  if (dz !== 0 && !collidesAt({ x: p.x, y: 0, z: p.z + dz })) p.z += dz;
+  clampToArena(p);
+
+  // Çarptıysa hızı düşür
+  bike.speed *= 0.35;
+}
+
+/* ============================================================
    OYUNCU + MOTOR GÜNCELLEME
    ============================================================ */
 function updatePlayer(dt) {
@@ -1554,9 +1748,9 @@ function updatePlayer(dt) {
     const turnFactor = Math.min(1, sp / 7) * Math.sign(bike.speed || 1);
     bike.yaw -= str * BIKE.TURN_RATE * dt * turnFactor;
 
-    bike.pos.x -= Math.sin(bike.yaw) * bike.speed * dt;
-    bike.pos.z -= Math.cos(bike.yaw) * bike.speed * dt;
-    clampToArena(bike.pos);
+    const dx = -Math.sin(bike.yaw) * bike.speed * dt;
+    const dz = -Math.cos(bike.yaw) * bike.speed * dt;
+    tryMoveBike(dx, dz);
 
     const targetLean = -str * Math.min(1, sp / 22) * 0.5;
     bike.lean += (targetLean - bike.lean) * Math.min(1, dt * 8);
@@ -1610,10 +1804,7 @@ function updatePlayer(dt) {
   tmpMove.addScaledVector(tmpForward, -mz * speed);
   tmpMove.addScaledVector(tmpRight, mx * speed);
 
-  player.position.x += tmpMove.x;
-  player.position.z += tmpMove.z;
-  clampToArena(player.position);
-
+  tryMovePlayer(tmpMove.x, tmpMove.z);
   player.rotation.y = yaw;
 
   velY += GRAVITY * dt;
