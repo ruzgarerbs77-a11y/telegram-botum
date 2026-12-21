@@ -448,4 +448,230 @@ function syncSettingsUI() {
   gunNormalBtn.classList.toggle('active', !settings.gunFlip);
   gunFlipBtn.classList.toggle('active', settings.gunFlip);
   soundOnBtn.classList.toggle('active', settings.sound);
-  soundOffBtn.classList.t
+  soundOffBtn.classList.toggle('active', !settings.sound);
+}
+const sensSlider = document.getElementById('sens-slider');
+const sensVal = document.getElementById('sens-val');
+sensSlider.value = settings.sensitivity; sensVal.textContent = settings.sensitivity.toFixed(1);
+sensSlider.oninput = (e) => { settings.sensitivity = parseFloat(e.target.value); sensVal.textContent = settings.sensitivity.toFixed(1); };
+
+const btnScaleSlider = document.getElementById('btn-scale-slider');
+const btnScaleVal = document.getElementById('btn-scale-val');
+btnScaleSlider.value = settings.btnScale; btnScaleVal.textContent = Math.round(settings.btnScale * 100) + '%';
+btnScaleSlider.oninput = (e) => { settings.btnScale = parseFloat(e.target.value); btnScaleVal.textContent = Math.round(settings.btnScale * 100) + '%'; applyButtonStyle(); };
+
+const btnAlphaSlider = document.getElementById('btn-alpha-slider');
+const btnAlphaVal = document.getElementById('btn-alpha-val');
+btnAlphaSlider.value = settings.btnAlpha; btnAlphaVal.textContent = Math.round(settings.btnAlpha * 100) + '%';
+btnAlphaSlider.oninput = (e) => { settings.btnAlpha = parseFloat(e.target.value); btnAlphaVal.textContent = Math.round(settings.btnAlpha * 100) + '%'; applyButtonStyle(); };
+
+// ============================================================
+// JOYSTICK & KAMERA
+// ============================================================
+const joyBase = document.getElementById('joy-base');
+const joyStick = document.getElementById('joy-stick');
+let joyId = null, joyCenter = { x: 0, y: 0 };
+function updateJoy(clientX, clientY) {
+  const dx = clientX - joyCenter.x, dy = clientY - joyCenter.y;
+  const max = 42, dist = Math.hypot(dx, dy), clamped = Math.min(dist, max), angle = Math.atan2(dy, dx);
+  const ox = Math.cos(angle) * clamped, oy = Math.sin(angle) * clamped;
+  joyStick.style.transform = `translate(${ox}px, ${oy}px)`;
+  joyVec.x = ox / max; joyVec.y = oy / max;
+}
+joyBase.addEventListener('touchstart', (e) => { e.preventDefault(); const t = e.changedTouches[0]; joyId = t.identifier; const r = joyBase.getBoundingClientRect(); joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; updateJoy(t.clientX, t.clientY); }, { passive: false });
+joyBase.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyId) updateJoy(t.clientX, t.clientY); }, { passive: false });
+function resetJoy(e) { for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyVec.x = 0; joyVec.y = 0; joyStick.style.transform = 'translate(0, 0)'; } }
+joyBase.addEventListener('touchend', resetJoy); joyBase.addEventListener('touchcancel', resetJoy);
+
+const lookZone = document.getElementById('look-zone');
+let lookId = null, lastLook = { x: 0, y: 0 };
+lookZone.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; lookId = t.identifier; lastLook.x = t.clientX; lastLook.y = t.clientY; }, { passive: true });
+lookZone.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === lookId) { const dx = t.clientX - lastLook.x, dy = t.clientY - lastLook.y; yaw -= dx * 0.0052 * settings.sensitivity; pitch = THREE.MathUtils.clamp(pitch - dy * 0.0042 * settings.sensitivity, -1.05, 1.05); lastLook.x = t.clientX; lastLook.y = t.clientY; } }, { passive: false });
+function resetLook(e) { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; }
+lookZone.addEventListener('touchend', resetLook); lookZone.addEventListener('touchcancel', resetLook);
+
+renderer.domElement.addEventListener('click', () => { if (!isPlaying) return; if (!('ontouchstart' in window) && document.pointerLockElement !== renderer.domElement) renderer.domElement.requestPointerLock?.(); });
+document.addEventListener('mousemove', (e) => { if (document.pointerLockElement === renderer.domElement && isPlaying) { yaw -= e.movementX * 0.0022 * settings.sensitivity; pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022 * settings.sensitivity, -1.05, 1.05); } });
+
+// ============================================================
+// AKSİYON BUTONLARI
+// ============================================================
+const btnJump = document.getElementById('btn-jump');
+const btnRun = document.getElementById('btn-run');
+const btnFire = document.getElementById('btn-fire');
+function doJump() { if (isPlaying && onGround) { velY = JUMP_SPEED; onGround = false; } }
+btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); btnJump.classList.add('active'); doJump(); }, { passive: false });
+btnJump.addEventListener('touchend', () => btnJump.classList.remove('active'));
+btnJump.addEventListener('mousedown', doJump);
+function toggleRun(force) { isRunning = force !== undefined ? force : !isRunning; btnRun.classList.toggle('active', isRunning); }
+btnRun.addEventListener('touchstart', (e) => { e.preventDefault(); toggleRun(); }, { passive: false });
+btnRun.addEventListener('mousedown', () => toggleRun());
+function startFire() { isFiring = true; btnFire.classList.add('active'); fireGun(); }
+function stopFire() { isFiring = false; btnFire.classList.remove('active'); }
+btnFire.addEventListener('touchstart', (e) => { e.preventDefault(); startFire(); }, { passive: false });
+btnFire.addEventListener('touchend', stopFire); btnFire.addEventListener('touchcancel', stopFire);
+btnFire.addEventListener('mousedown', startFire);
+addEventListener('mouseup', () => { if (isFiring) stopFire(); });
+
+addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'Space') { e.preventDefault(); doJump(); } if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') isRunning = true; });
+addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') isRunning = false; });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// ============================================================
+// ATEŞ + TEPME
+// ============================================================
+function fireGun() {
+  if (!isPlaying || fireCooldown > 0) return;
+  const gun = GUNS[currentGunKey]; fireCooldown = gun.fireRate;
+  if (currentAmmo <= 0) { currentAmmo = gun.magSize; updateAmmoUI(); showToast('Şarjör değiştirildi'); return; }
+  currentAmmo--; updateAmmoUI(); burstShots++;
+
+  let recoilFactor = gun.recoil;
+  if (burstShots >= 10) { burstShots = 0; recoilFactor *= 2.2; camShake = 0.03; }
+  else camShake = 0.01;
+
+  recoilZ = 0.13 * recoilFactor;
+  recoilPitch = 0.035 * recoilFactor;
+  recoilRoll = (Math.random() - 0.5) * 0.03 * recoilFactor;
+
+  crosshairEl.classList.add('firing'); setTimeout(() => crosshairEl.classList.remove('firing'), 80);
+  muzzleLight.intensity = 6; flashMat.opacity = 1; muzzleFlash.rotation.z = Math.random() * Math.PI;
+  if (gunAction) { gunAction.reset(); gunAction.play(); }
+  playGunSound();
+
+  raycaster.setFromCamera(screenCenter, camera); raycaster.far = 220;
+  const spread = gun.spread;
+  if (spread > 0) { raycaster.ray.direction.x += (Math.random() - 0.5) * spread; raycaster.ray.direction.y += (Math.random() - 0.5) * spread; raycaster.ray.direction.z += (Math.random() - 0.5) * spread; raycaster.ray.direction.normalize(); }
+
+  let hitEnemy = null, hitPoint = null;
+  for (const e of enemies) { if (!e.userData.alive) continue; const hits = raycaster.intersectObject(e, true); if (hits.length > 0) { hitEnemy = e; hitPoint = hits[0].point.clone(); break; } }
+
+  const muzzlePos = new THREE.Vector3();
+  if (fpsGunPivot) { fpsGunPivot.getWorldPosition(muzzlePos); muzzlePos.y += 0.06; }
+  else muzzlePos.copy(player.position).add(new THREE.Vector3(0.3, 1.3, -0.3));
+
+  const endPoint = hitPoint ? hitPoint : raycaster.ray.origin.clone().add(raycaster.ray.direction.clone().multiplyScalar(120));
+  spawnTracer(muzzlePos, endPoint);
+  if (hitEnemy) damageEnemy(hitEnemy, gun.damage, hitPoint);
+}
+
+function damageEnemy(enemy, dmg, hitPoint) {
+  const u = enemy.userData; if (!u.alive) return;
+  u.hp -= dmg; u.hitFlash = 0.12;
+  spawnBlood(hitPoint, 10);
+  hitmarkerEl.classList.add('show'); setTimeout(() => hitmarkerEl.classList.remove('show'), 110);
+  const ratio = Math.max(0, u.hp / u.maxHp);
+  u.barFill.scale.x = ratio; u.barFill.position.x = -(1 - ratio) * 0.38;
+  u.barFill.material.color.setHex(ratio > 0.5 ? 0x22c55e : ratio > 0.2 ? 0xfacc15 : 0xef4444);
+  if (u.hp <= 0) killEnemy(enemy);
+}
+let score = 0;
+function killEnemy(enemy) {
+  const u = enemy.userData; u.alive = false; u.respawn = 4;
+  score += 100; scorePill.textContent = `SKOR: ${score}`;
+  showToast('Düşman indirildi! +100');
+  enemy.visible = false;
+  spawnBlood(enemy.position.clone().setY(1.2), 20);
+}
+
+function updateEnemies(dt) {
+  for (const e of enemies) {
+    const u = e.userData;
+    if (!u.alive) { u.respawn -= dt; if (u.respawn <= 0) { e.position.copy(randomSpawnPoint()); u.hp = u.maxHp; u.alive = true; e.visible = true; u.barFill.scale.x = 1; u.barFill.position.x = 0; u.barFill.material.color.setHex(0x22c55e); } continue; }
+    const dir = new THREE.Vector3().subVectors(player.position, e.position); dir.y = 0;
+    const dist = dir.length(); if (dist > 0.001) dir.normalize();
+    const speed = 1.5 + Math.random() * 0.5;
+    if (dist > 7) e.position.addScaledVector(dir, speed * dt);
+    e.rotation.y = Math.atan2(-dir.x, -dir.z);
+    u.walkPhase += dt * 6; const swing = Math.sin(u.walkPhase) * 0.5;
+    u.legL.rotation.x = swing; u.legR.rotation.x = -swing;
+    if (u.hitFlash > 0) { u.hitFlash -= dt; u.torso.material = enemyMatBody; }
+    u.barBg.lookAt(camera.position); u.barFill.lookAt(camera.position);
+    u.shootCooldown -= dt;
+    if (u.shootCooldown <= 0 && dist < 45 && dist > 4) { u.shootCooldown = 1.8 + Math.random() * 2.2; playGunSound(); }
+  }
+}
+
+function updateEffects(dt) {
+  for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.life -= dt; tr.mesh.material.opacity = Math.max(0, tr.life / tr.maxLife); if (tr.life <= 0) { scene.remove(tr.mesh); tr.mesh.material.dispose(); tracers.splice(i, 1); } }
+  for (let i = bloodParticles.length - 1; i >= 0; i--) { const p = bloodParticles[i]; p.life -= dt; p.vel.y += GRAVITY * 0.4 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.rotation.x += dt * 8; p.mesh.rotation.y += dt * 6; const s = Math.max(0.01, p.life / p.maxLife); p.mesh.scale.setScalar(s); if (p.life <= 0) { scene.remove(p.mesh); bloodParticles.splice(i, 1); } }
+}
+
+// ============================================================
+// ANA DÖNGÜ
+// ============================================================
+const clock = new THREE.Clock();
+const fpsEl = document.getElementById('fps-counter');
+let frameCount = 0, fpsTimer = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  frameCount++; fpsTimer += dt;
+  if (fpsTimer >= 0.5) { fpsEl.textContent = `FPS: ${Math.round(frameCount / fpsTimer)}`; frameCount = 0; fpsTimer = 0; }
+  if (gunMixer) gunMixer.update(dt);
+
+  if (isPlaying) {
+    let moveX = joyVec.x, moveZ = joyVec.y;
+    if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+    const inputMag = Math.hypot(moveX, moveZ);
+    const moving = inputMag > 0.18;
+    if (moving) { moveX /= Math.max(1, inputMag); moveZ /= Math.max(1, inputMag); }
+    const speed = (isRunning ? 15.5 : 7.8) * dt;
+    tmpForward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+    tmpRight.set(Math.cos(yaw), 0, -Math.sin(yaw));
+    tmpMove.set(0, 0, 0);
+    tmpMove.addScaledVector(tmpForward, -moveZ * speed);
+    tmpMove.addScaledVector(tmpRight, moveX * speed);
+    player.position.add(tmpMove);
+    player.position.x = THREE.MathUtils.clamp(player.position.x, -115, 115);
+    player.position.z = THREE.MathUtils.clamp(player.position.z, -115, 115);
+    velY += GRAVITY * dt; player.position.y += velY * dt;
+    if (player.position.y <= 0) { player.position.y = 0; velY = 0; onGround = true; }
+    player.rotation.y = yaw;
+
+    bobTimer += dt * (moving ? (isRunning ? 14 : 9) : 2.5);
+    const bobY = moving ? Math.sin(bobTimer) * 0.035 : 0;
+    camera.position.set(player.position.x, player.position.y + 1.62 + bobY, player.position.z);
+    camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch + recoilPitch; camera.rotation.z = recoilRoll + (Math.random() - 0.5) * camShake;
+    const targetFov = isRunning && moving ? 74 : 68;
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+    camera.updateProjectionMatrix();
+
+    recoilZ = THREE.MathUtils.lerp(recoilZ, 0, Math.min(1, dt * 16));
+    recoilPitch = THREE.MathUtils.lerp(recoilPitch, 0, Math.min(1, dt * 12));
+    recoilRoll = THREE.MathUtils.lerp(recoilRoll, 0, Math.min(1, dt * 12));
+    camShake = THREE.MathUtils.lerp(camShake, 0, Math.min(1, dt * 22));
+
+    if (fireCooldown > 0) fireCooldown -= dt;
+    if (isFiring && settings.autoFire) fireGun();
+
+    muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 55);
+    flashMat.opacity = Math.max(0, flashMat.opacity - dt * 14);
+
+    if (fpsGunPivot) {
+      const swayX = moving ? Math.cos(bobTimer * 0.5) * 0.01 : 0;
+      const swayY = moving ? Math.sin(bobTimer) * 0.012 : Math.sin(performance.now() * 0.002) * 0.004;
+      const baseX = settings.gunFlip ? -0.23 : 0.23;
+      fpsGunPivot.position.set(baseX + swayX, -0.21 + swayY + recoilZ * 0.12, -0.48 + recoilZ);
+      fpsGunPivot.rotation.x = recoilZ * 1.8;
+    }
+    updateEnemies(dt);
+  }
+
+  updateEffects(dt);
+  renderer.render(scene, camera);
+}
+
+try {
+  initEnemies();
+  syncSettingsUI();
+  applyButtonStyle();
+  updateAmmoUI();
+  animate();
+} catch (e) {
+  showFatal('Başlatma hatası: ' + e.message);
+}
