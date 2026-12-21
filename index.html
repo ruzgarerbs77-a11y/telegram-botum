@@ -13,9 +13,9 @@
   <!-- GİRİŞ / MENÜ -->
   <div id="menu-screen" class="overlay">
     <div class="card">
-      <div class="badge">PVP • LOW-POLY</div>
+      <div class="badge">PVP • ONLINE</div>
       <h1>RIO PVP</h1>
-      <p class="subtitle">Boş PvP Alanı • Telefon • Silah • Motor</p>
+      <p class="subtitle">Şehir • Telefon • Silah • Motor • Online</p>
 
       <div class="setting-row">
         <label>Oyuncu Adı</label>
@@ -23,9 +23,13 @@
       </div>
 
       <div class="setting-row">
-        <label>Online Sunucu (Opsiyonel)</label>
-        <input id="server-input" class="text-input" type="text" placeholder="wss://sunucun.com/ws" />
-        <div class="mini-note">Boş bırakırsan botlarla yerel PvP oynarsın.</div>
+        <label>Online Oda</label>
+        <div class="toggle-group">
+          <button id="host-btn" class="toggle-btn active">ODA AÇ</button>
+          <button id="join-btn" class="toggle-btn">ODAYA KATIL</button>
+        </div>
+        <input id="room-input" class="text-input" type="text" placeholder="Oda kodu (Katıl için)" style="margin-top:8px;" />
+        <div id="room-info" class="mini-note">Oda açarsan kod burada görünür.</div>
       </div>
 
       <div id="loading-text" style="font-size:12px;color:#38bdf8;min-height:18px;margin-bottom:10px;">Hazır!</div>
@@ -85,11 +89,11 @@
     </div>
   </div>
 
-  <!-- TELEFON UYGULAMASI -->
+  <!-- TELEFON -->
   <div id="phone-screen" class="phone hidden">
     <div class="phone-frame">
       <div class="phone-header">
-        <span id="phone-title">RIO PHONE</span>
+        <span>RIO PHONE</span>
         <button id="phone-close">KAPAT</button>
       </div>
       <div class="phone-tabs">
@@ -99,13 +103,13 @@
       </div>
       <div class="phone-body">
         <div id="panel-vehicle" class="phone-panel">
-          <p class="mini-note">Alanda 2 motor çağır. Binip sürebilirsin.</p>
+          <p class="mini-note">2 motor çağır, yaklaş ve bin.</p>
           <button id="call-moto" class="btn btn-primary">MOTOR ÇAĞIR (2 ADET)</button>
         </div>
         <div id="panel-shop" class="phone-panel hidden">
-          <button class="shop-item" data-gun="glock">Glock 19 — Ücretsiz</button>
-          <button class="shop-item" data-gun="smg">SMG — Ücretsiz</button>
-          <button class="shop-item" data-gun="rifle">Tüfek — Ücretsiz</button>
+          <button class="shop-item" data-gun="glock">Glock 19</button>
+          <button class="shop-item" data-gun="smg">SMG</button>
+          <button class="shop-item" data-gun="rifle">Tüfek</button>
         </div>
         <div id="panel-bag" class="phone-panel hidden">
           <div id="bag-list"></div>
@@ -150,6 +154,9 @@
       <button id="btn-fire" class="act-btn fire">ATEŞ</button>
     </div>
   </div>
+
+  <!-- PeerJS (Online için sunucu gerekmez) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
   <script type="importmap">
     {
