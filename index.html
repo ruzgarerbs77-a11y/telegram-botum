@@ -7,6 +7,24 @@
   <meta name="theme-color" content="#0f172a" />
   <title>Rio Açık Dünya 3D</title>
   <link rel="stylesheet" href="./style.css" />
+  <script>
+    // game.js yüklenemezse veya hata olursa ekranda göster ve başlatmayı aç
+    (function () {
+      function showErr(msg) {
+        var el = document.getElementById('loading-text');
+        if (el) el.textContent = 'Hata: ' + msg;
+        var btn = document.getElementById('start-btn');
+        if (btn) btn.disabled = false;
+      }
+      window.addEventListener('error', function (e) {
+        showErr(e.message || 'Dosya yüklenemedi (game.js/style.css kontrol et)');
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var m = e && e.reason && e.reason.message ? e.reason.message : 'Bilinmeyen hata';
+        showErr(m);
+      });
+    })();
+  </script>
 </head>
 <body>
 
