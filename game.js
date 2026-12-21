@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS = {
   }
 };
 
-const SETTINGS_KEY = 're_hight_settings_v1';
+const SETTINGS_KEY = 're_hight_settings_v2';
 
 function loadSettings() {
   const d = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -121,7 +121,7 @@ function safeLoadGLTF(url, label, onSuccess) {
 const highwayGroup = new THREE.Group();
 scene.add(highwayGroup);
 
-const CHUNK_COUNT = 5;
+const CHUNK_COUNT = 3;
 let chunkLength = 90;
 let roadHalfWidth = 10;
 const roadSurfaceY = 0;
@@ -156,7 +156,6 @@ function buildHighwayChunks() {
 
   for (let i = 0; i < CHUNK_COUNT; i++) {
     const chunk = hightTemplate ? hightTemplate.clone(true) : createFallbackChunk(i);
-    // Oyuncunun ucundan (-Z) başlayarak dizilir
     chunk.position.set(0, 0, -i * chunkLength);
     highwayGroup.add(chunk);
     roadChunks.push(chunk);
@@ -166,7 +165,7 @@ function buildHighwayChunks() {
 function updateHighwayChunks() {
   if (!roadChunks.length) return;
   const anchorZ = carMounted ? car.pos.z : player.position.z;
-  const recycleThreshold = anchorZ + chunkLength * 1.15;
+  const recycleThreshold = anchorZ + chunkLength * 0.8;
 
   let minZ = Infinity;
   for (const c of roadChunks) if (c.position.z < minZ) minZ = c.position.z;
@@ -208,7 +207,8 @@ safeLoadGLTF('./hight.glb', 'hight.glb', (gltf) => {
   sBox.getSize(sSize);
   sBox.getCenter(sCenter);
 
-  orient.position.set(-sCenter.x, -sBox.min.y, -sCenter.z);
+  // Yol üst yüzeyini y = 0 hizasına indir (katmanların kafaya binmesini engeller)
+  orient.position.set(-sCenter.x, -sBox.max.y, -sCenter.z);
 
   const wrapper = new THREE.Group();
   wrapper.add(orient);
@@ -218,6 +218,10 @@ safeLoadGLTF('./hight.glb', 'hight.glb', (gltf) => {
   hightTemplate = wrapper;
 
   buildHighwayChunks();
+
+  player.position.y = roadSurfaceY;
+  car.pos.y = roadSurfaceY;
+  car.group.position.y = roadSurfaceY;
 });
 
 /* ============================================================
@@ -243,7 +247,6 @@ let fpsGunPivot = null;
 let fpsGunModel = null;
 let fpsArmsNode = null;
 
-// Silahın namlusunu -Z (ileri) yönüne sabitler
 function buildForwardGun(gltfScene) {
   const outer = new THREE.Group();
   const orient = new THREE.Group();
@@ -262,7 +265,6 @@ function buildForwardGun(gltfScene) {
   box2.getCenter(c2);
   orient.position.sub(c2);
 
-  // Varsayılan GLB silahlar çoğu zaman +Z veya +X bakar; -Z'ye çevir
   orient.rotation.y = Math.PI;
   return outer;
 }
@@ -276,7 +278,7 @@ safeLoadGLTF('./gun.glb', 'gun.glb', (gltf) => {
   applyGunOrientation();
 });
 
-// Eski fps.glb tamamen kaldırıldı; sadece fps1.glb yüklenir
+// Eski fps.glb yok; sadece fps1.glb yüklenir ve silahın arkasında/altında konumlanır
 safeLoadGLTF('./fps1.glb', 'fps1.glb', (gltf) => {
   if (fpsArmsNode) fpsRig.remove(fpsArmsNode);
 
@@ -289,7 +291,7 @@ safeLoadGLTF('./fps1.glb', 'fps1.glb', (gltf) => {
   box.getSize(size);
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
 
-  model.scale.setScalar(0.62 / maxDim);
+  model.scale.setScalar(0.35 / maxDim);
   model.updateMatrixWorld(true);
 
   const box2 = new THREE.Box3().setFromObject(model);
@@ -298,7 +300,7 @@ safeLoadGLTF('./fps1.glb', 'fps1.glb', (gltf) => {
   model.position.set(-c.x, -c.y, -c.z);
 
   holder.add(model);
-  holder.position.set(0.05, -0.46, -0.44);
+  holder.position.set(0.14, -0.34, -0.34);
   holder.rotation.set(0.08, Math.PI, 0);
 
   fpsRig.add(holder);
@@ -322,7 +324,7 @@ const car = {
   speed: 0,
   yaw: 0,
   steer: 0,
-  pos: new THREE.Vector3(0, 0, -9)
+  pos: new THREE.Vector3(0, roadSurfaceY + 0.2, -9)
 };
 car.group.add(car.holder);
 car.group.position.copy(car.pos);
@@ -767,7 +769,6 @@ function updatePlayer(dt) {
     car.group.position.copy(car.pos); car.group.rotation.set(0, car.yaw, car.steer);
     player.position.copy(car.pos);
 
-    // GTA tarzı 3. şahıs kamera: arabanın arkasından + yukarısından takip
     const distBack = 7.4 + Math.min(2.6, sp * 0.05);
     const heightUp = 3.1;
     const followYaw = yaw;
