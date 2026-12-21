@@ -85,15 +85,27 @@ function showToast(text) {
 }
 
 // ============================================================
-// SES (glockses.mp3)
+// SES (TEK AUDIO, TEK ÇALMA)
 // ============================================================
-const gunAudioPool = [];
-for (let i = 0; i < 4; i++) { const a = new Audio('./glockses.mp3'); a.preload = 'auto'; gunAudioPool.push(a); }
-let gunAudioIdx = 0;
+const gunAudio = new Audio('./glockses.mp3');
+gunAudio.preload = 'auto';
+gunAudio.volume = 0.6;
+let soundLock = false;
+
 function playGunSound() {
   if (!settings.sound) return;
-  const a = gunAudioPool[gunAudioIdx++ % gunAudioPool.length];
-  try { a.currentTime = 0; a.volume = 0.6; a.play().catch(()=>{}); } catch {}
+  if (soundLock) return;
+  soundLock = true;
+
+  try {
+    if (typeof gunAudio.fastSeek === 'function') gunAudio.fastSeek(0);
+    else gunAudio.currentTime = 0;
+  } catch {}
+  const p = gunAudio.play();
+  if (p && p.catch) p.catch(() => {});
+
+  // Kısa süre kilitle: aynı anda üst üste ses çalmasın
+  setTimeout(() => { soundLock = false; }, 70);
 }
 
 // ============================================================
@@ -159,7 +171,6 @@ function buildFallbackGun() {
   return g;
 }
 
-// Modelin uzun eksenini ve kabza yönünü otomatik algılayıp düzeltir
 function buildNormalizedGun(gltfScene) {
   const finalGroup = new THREE.Group();
   const orient = new THREE.Group();
@@ -189,7 +200,6 @@ function buildNormalizedGun(gltfScene) {
   let box = new THREE.Box3().setFromPoints(pts);
   const size = new THREE.Vector3(); box.getSize(size);
 
-  // Uzun eksen X ise Z'ye çevir
   if (size.x > size.z * 1.05) {
     orient.rotation.y = -Math.PI / 2;
     pts = samplePoints();
@@ -197,14 +207,12 @@ function buildNormalizedGun(gltfScene) {
     box.getSize(size);
   }
 
-  // Kabza aşağı uzanır. +Z tarafında daha aşağı iniyorsa orası kabzadır.
   const center = new THREE.Vector3(); box.getCenter(center);
   let minYPosZ = Infinity, minYNegZ = Infinity;
   for (const p of pts) {
     if (p.z > center.z) minYPosZ = Math.min(minYPosZ, p.y);
     else minYNegZ = Math.min(minYNegZ, p.y);
   }
-  // Kabza +Z'de olsun (kameraya yakın). Değilse 180° çevir.
   if (minYNegZ < minYPosZ - 0.001) {
     orient.rotation.y += Math.PI;
     pts = samplePoints();
@@ -212,11 +220,9 @@ function buildNormalizedGun(gltfScene) {
     box.getSize(size);
   }
 
-  // Ölçekle
   const maxLen = Math.max(size.x, size.y, size.z, 0.001);
   orient.scale.setScalar(0.36 / maxLen);
 
-  // Merkeze hizala
   pts = samplePoints();
   box.setFromPoints(pts);
   const center2 = new THREE.Vector3(); box.getCenter(center2);
@@ -399,7 +405,6 @@ function pauseGame() {
 function bind(el, fn) {
   if (!el) return;
   el.addEventListener('click', fn);
-  el.addEventListener('touchstart', (e) => { e.preventDefault(); fn(e); }, { passive:false });
 }
 bind($('start-btn'), startGame);
 bind($('pause-btn'), pauseGame);
@@ -490,29 +495,28 @@ document.addEventListener('mousemove', (e) => {
 });
 
 // ============================================================
-// BUTONLAR (TEK TETİKLEME)
+// BUTONLAR
 // ============================================================
 const btnJump = $('btn-jump'), btnRun = $('btn-run'), btnFire = $('btn-fire');
-function doJump() { if (isPlaying && onGround) { velY = JUMP_SPEED; onGround = false; } }
-function setupHoldButton(el, onDown, onUp) {
-  el.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch {} }
-    el.classList.add('active');
-    onDown();
-  });
-  const up = (e) => {
-    el.classList.remove('active');
-    if (onUp) onUp();
-  };
-  el.addEventListener('pointerup', up);
-  el.addEventListener('pointercancel', up);
-  el.addEventListener('lostpointercapture', up);
-}
-setupHoldButton(btnJump, doJump);
-setupHoldButton(btnRun, () => { isRunning = !isRunning; btnRun.classList.toggle('active', isRunning); }, null);
 
-// ATEŞ: pointerdown ile tek sefer başlar, pointerup ile biter. mousedown/touchstart tekrarı YOK.
+function doJump() { if (isPlaying && onGround) { velY = JUMP_SPEED; onGround = false; } }
+
+btnJump.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  btnJump.classList.add('active');
+  doJump();
+});
+const endJump = () => btnJump.classList.remove('active');
+btnJump.addEventListener('pointerup', endJump);
+btnJump.addEventListener('pointercancel', endJump);
+
+btnRun.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  isRunning = !isRunning;
+  btnRun.classList.toggle('active', isRunning);
+});
+
+// ATEŞ: SADECE pointerdown, tek sefer
 btnFire.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (firePointerActive) return;
@@ -520,7 +524,7 @@ btnFire.addEventListener('pointerdown', (e) => {
   if (btnFire.setPointerCapture) { try { btnFire.setPointerCapture(e.pointerId); } catch {} }
   btnFire.classList.add('active');
   isFiring = true;
-  fireGun(); // tek mermi hemen
+  fireGun(); // hemen 1 mermi
 });
 const endFire = () => {
   if (!firePointerActive) return;
@@ -546,7 +550,7 @@ addEventListener('resize', () => {
 });
 
 // ============================================================
-// ATEŞ (TEK MERMİ + 10'DA BİR TOPLU TEPME)
+// ATEŞ
 // ============================================================
 function fireGun() {
   if (!isPlaying || fireCooldown > 0) return;
@@ -569,6 +573,8 @@ function fireGun() {
   crosshairEl.classList.add('firing'); setTimeout(() => crosshairEl.classList.remove('firing'), 80);
   muzzleLight.intensity = 6; flashMat.opacity = 1; muzzleFlash.rotation.z = Math.random()*Math.PI;
   if (gunAction) { gunAction.reset(); gunAction.play(); }
+
+  // Sadece kendi ateşinde, tek ses
   playGunSound();
 
   raycaster.setFromCamera(screenCenter, camera); raycaster.far = 220;
@@ -644,7 +650,7 @@ function updateEnemies(dt) {
     u.shootCooldown -= dt;
     if (u.shootCooldown <= 0 && dist < 45 && dist > 4) {
       u.shootCooldown = 1.8 + Math.random()*2.2;
-      playGunSound();
+      // Düşman sesi YOK (kasmasın diye)
     }
   }
 }
@@ -728,7 +734,6 @@ function animate() {
     camShake = THREE.MathUtils.lerp(camShake, 0, Math.min(1, dt*22));
 
     if (fireCooldown > 0) fireCooldown -= dt;
-    // OTO ATEŞ: basılı tutunca tek tek ateş (fireCooldown sayesinde 5-6 mermi aynı anda çıkmaz)
     if (isFiring && settings.autoFire) fireGun();
 
     muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt*55);
