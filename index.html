@@ -7,7 +7,6 @@
   <meta name="theme-color" content="#0f172a" />
   <title>R.E — Açık Dünya 3D</title>
   <link rel="stylesheet" href="./style.css" />
-
   <script>
     (function () {
       function showErr(msg) {
@@ -33,11 +32,11 @@
     <div class="card">
       <div class="badge">LOW-POLY AKSİYON</div>
       <h1>R.E</h1>
-      <p class="subtitle">Açık Dünya • FPS / TPS • Hedef Avı</p>
+      <p class="subtitle">Açık Dünya • FPS • Hedef Avı + Motor</p>
 
       <div class="loading-box">
         <div class="loading-bar"><div id="loading-fill"></div></div>
-        <div id="loading-text">Modeller yükleniyor... (0/6)</div>
+        <div id="loading-text">Modeller yükleniyor... (0/3)</div>
       </div>
 
       <button id="start-btn" class="btn btn-primary" disabled>OYUNA BAŞLA</button>
@@ -50,14 +49,6 @@
   <div id="settings-screen" class="overlay hidden">
     <div class="card">
       <h1>AYARLAR</h1>
-
-      <div class="setting-row">
-        <label>Kamera Modu</label>
-        <div class="toggle-group">
-          <button id="mode-fps" class="toggle-btn active">FPS (Silah)</button>
-          <button id="mode-tps" class="toggle-btn">TPS (Karakter)</button>
-        </div>
-      </div>
 
       <div class="setting-row">
         <label>Dönüş Hassasiyeti <span id="sens-val">1.0</span></label>
@@ -77,6 +68,14 @@
         <div class="toggle-group">
           <button id="gun-rot-normal" class="toggle-btn active">NORMAL</button>
           <button id="gun-rot-flip" class="toggle-btn">TERS ÇEVİR</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>Motor Yönü (Ters Gelirse)</label>
+        <div class="toggle-group">
+          <button id="bike-rot-normal" class="toggle-btn active">NORMAL</button>
+          <button id="bike-rot-flip" class="toggle-btn">TERS ÇEVİR</button>
         </div>
       </div>
 
@@ -107,8 +106,15 @@
         <input id="btn-alpha-slider" type="range" min="0.3" max="1.0" step="0.05" value="0.85" />
       </div>
 
+      <button id="open-pos-editor" class="btn btn-secondary">POZİSYONLARI DÜZENLE</button>
       <button id="back-from-controls" class="btn btn-primary">KAYDET & DÖN</button>
     </div>
+  </div>
+
+  <!-- POZİSYON DÜZENLEME UI -->
+  <div id="pos-editor-ui" class="hidden">
+    <div class="pos-hint">Butonları parmağınla sürükleyerek yerleştir</div>
+    <button id="pos-editor-done" class="btn btn-primary pos-done">BİTİR</button>
   </div>
 
   <!-- OYUN İÇİ HUD -->
@@ -121,10 +127,10 @@
 
       <div class="hud-center">
         <div class="hud-pill" id="ammo-pill">MERMİ: ∞</div>
+        <div class="hud-pill hidden" id="speed-pill">HIZ: 0 km/s</div>
       </div>
 
       <div class="hud-right">
-        <button id="mode-toggle-hud" class="hud-pill clickable">FPS</button>
         <button id="pause-btn">MENÜ</button>
       </div>
     </div>
@@ -145,15 +151,14 @@
   <div id="touch-controls" class="hidden">
     <div id="look-zone"></div>
 
-    <div id="joy-base">
+    <div id="joy-base" class="btn-pos">
       <div id="joy-stick"></div>
     </div>
 
-    <div id="action-pad">
-      <button id="btn-jump" class="act-btn">ZIPLA</button>
-      <button id="btn-run" class="act-btn">KOŞ</button>
-      <button id="btn-fire" class="act-btn fire">ATEŞ</button>
-    </div>
+    <button id="btn-jump" class="act-btn btn-pos">ZIPLA</button>
+    <button id="btn-run" class="act-btn btn-pos">KOŞ</button>
+    <button id="btn-fire" class="act-btn fire btn-pos">ATEŞ</button>
+    <button id="btn-bike" class="act-btn bike btn-pos hidden">MOTORA BİN</button>
   </div>
 
   <script type="importmap">
