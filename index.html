@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>R.E — Açık Dünya 3D</title>
+  <title>R.E — Otoyol FPS &amp; Araba</title>
   <link rel="stylesheet" href="./style.css" />
   <script>
     (function () {
@@ -16,7 +16,7 @@
         if (btn) btn.disabled = false;
       }
       window.addEventListener('error', function (e) {
-        showErr(e.message || 'Dosya yüklenemedi (game.js / style.css kontrol et)');
+        showErr(e.message || 'Dosya yüklenemedi');
       });
       window.addEventListener('unhandledrejection', function (e) {
         var m = e && e.reason && e.reason.message ? e.reason.message : 'Bilinmeyen hata';
@@ -30,9 +30,9 @@
   <!-- ANA MENÜ -->
   <div id="menu-screen" class="overlay">
     <div class="card">
-      <div class="badge">LOW-POLY AKSİYON</div>
+      <div class="badge">SONSUZ OTOYOL</div>
       <h1>R.E</h1>
-      <p class="subtitle">Açık Dünya • FPS • Hedef Avı + Motor</p>
+      <p class="subtitle">FPS • Hedef Avı • Araba Sürüşü</p>
 
       <div class="loading-box">
         <div class="loading-bar"><div id="loading-fill"></div></div>
@@ -64,7 +64,7 @@
       </div>
 
       <div class="setting-row">
-        <label>Silah Yönü (Ters Gelirse)</label>
+        <label>Silah Yönü</label>
         <div class="toggle-group">
           <button id="gun-rot-normal" class="toggle-btn active">NORMAL</button>
           <button id="gun-rot-flip" class="toggle-btn">TERS ÇEVİR</button>
@@ -72,10 +72,10 @@
       </div>
 
       <div class="setting-row">
-        <label>Motor Yönü (Ters Gelirse)</label>
+        <label>Araba Yönü (car.glb)</label>
         <div class="toggle-group">
-          <button id="bike-rot-normal" class="toggle-btn active">NORMAL</button>
-          <button id="bike-rot-flip" class="toggle-btn">TERS ÇEVİR</button>
+          <button id="car-rot-normal" class="toggle-btn active">NORMAL</button>
+          <button id="car-rot-flip" class="toggle-btn">TERS ÇEVİR</button>
         </div>
       </div>
 
@@ -159,7 +159,7 @@
     <button id="btn-jump" class="act-btn btn-pos">ZIPLA</button>
     <button id="btn-run" class="act-btn btn-pos">KOŞ</button>
     <button id="btn-fire" class="act-btn fire btn-pos">ATEŞ</button>
-    <button id="btn-bike" class="act-btn bike btn-pos hidden">MOTORA BİN</button>
+    <button id="btn-car" class="act-btn car btn-pos hidden">ARABAYA BİN</button>
   </div>
 
   <script type="importmap">
