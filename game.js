@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS = {
   }
 };
 
-const SETTINGS_KEY = 're_highway_settings_v4';
+const SETTINGS_KEY = 're_highway_settings_v5';
 
 function loadSettings() {
   const d = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -234,12 +234,12 @@ const fpsRig = new THREE.Group();
 camera.add(fpsRig);
 
 const muzzleLight = new THREE.PointLight(0xffb703, 0, 10);
-muzzleLight.position.set(0.24, -0.16, -0.75);
+muzzleLight.position.set(0.22, -0.14, -0.78);
 fpsRig.add(muzzleLight);
 
 const flashMat = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
 const muzzleFlash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), flashMat);
-muzzleFlash.position.set(0.24, -0.14, -0.72);
+muzzleFlash.position.set(0.22, -0.12, -0.74);
 fpsRig.add(muzzleFlash);
 
 let fpsGunPivot = null;
@@ -265,6 +265,7 @@ function buildNormalizedGun(gltfScene) {
   box2.getCenter(c2);
   orient.position.sub(c2);
 
+  // Namlu ileri (-Z) baksın
   orient.rotation.y = Math.PI;
   return finalGroup;
 }
@@ -273,7 +274,7 @@ safeLoadGLTF('./gun.glb', 'gun.glb', (gltf) => {
   fpsGunPivot = new THREE.Group();
   fpsGunModel = buildNormalizedGun(gltf.scene);
   fpsGunPivot.add(fpsGunModel);
-  fpsGunPivot.position.set(0.24, -0.22, -0.5);
+  fpsGunPivot.position.set(0.22, -0.20, -0.48);
   fpsRig.add(fpsGunPivot);
   applyGunOrientation();
 });
@@ -290,7 +291,7 @@ safeLoadGLTF('./fps1.glb', 'fps1.glb', (gltf) => {
   box.getSize(size);
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
 
-  model.scale.setScalar(0.38 / maxDim);
+  model.scale.setScalar(0.28 / maxDim);
   model.updateMatrixWorld(true);
 
   const box2 = new THREE.Box3().setFromObject(model);
@@ -299,8 +300,11 @@ safeLoadGLTF('./fps1.glb', 'fps1.glb', (gltf) => {
   model.position.set(-c.x, -c.y, -c.z);
 
   holder.add(model);
-  holder.position.set(0.12, -0.38, -0.36);
-  holder.rotation.set(0.12, Math.PI, 0);
+  holder.position.set(0.06, -0.62, -0.22);
+  holder.rotation.set(0.15, Math.PI, 0);
+
+  // Kabza altında blok/kutu gibi duran modelleri gizle
+  if (size.y > size.z * 2.2) holder.visible = false;
 
   fpsRig.add(holder);
   fpsArmsNode = holder;
@@ -308,7 +312,7 @@ safeLoadGLTF('./fps1.glb', 'fps1.glb', (gltf) => {
 
 function applyGunOrientation() {
   if (fpsGunModel) fpsGunModel.rotation.y = settings.gunFlip ? 0 : Math.PI;
-  if (fpsGunPivot) fpsGunPivot.position.x = settings.gunFlip ? -0.24 : 0.24;
+  if (fpsGunPivot) fpsGunPivot.position.x = settings.gunFlip ? -0.22 : 0.22;
 }
 
 /* ============================================================
@@ -455,16 +459,25 @@ function spawnParticles(pos, hex, count = 8, speed = 4) {
 
 let audioCtx = null, glockBuffer = null, glockLoadStarted = false;
 function initAudio() {
-  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
 }
 async function loadGlockSound() {
   if (!audioCtx || glockLoadStarted) return;
   glockLoadStarted = true;
   try {
     const r = await fetch('./glockses.mp3');
-    if (r.ok) glockBuffer = await audioCtx.decodeAudioData(await r.arrayBuffer());
-  } catch { glockBuffer = null; }
+    if (!r.ok) return;
+    const arr = await r.arrayBuffer();
+    glockBuffer = await audioCtx.decodeAudioData(arr);
+  } catch {
+    glockBuffer = null;
+  }
 }
 
 function playSynthGunshot() {
@@ -484,7 +497,7 @@ function playSynthGunshot() {
   filter.frequency.exponentialRampToValueAtTime(300, now + 0.1);
 
   const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.38, now);
+  gain.gain.setValueAtTime(0.42, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
   noise.connect(filter).connect(gain).connect(audioCtx.destination);
   noise.start(now);
@@ -493,7 +506,7 @@ function playSynthGunshot() {
   osc.type = 'triangle';
   osc.frequency.setValueAtTime(165, now);
   osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
-  og.gain.setValueAtTime(0.32, now);
+  og.gain.setValueAtTime(0.35, now);
   og.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
   osc.connect(og).connect(audioCtx.destination);
   osc.start(now);
@@ -510,7 +523,7 @@ function playGunshotSound() {
       s.buffer = glockBuffer;
       s.playbackRate.value = 0.96 + Math.random() * 0.08;
       const g = audioCtx.createGain();
-      g.gain.value = 0.65;
+      g.gain.value = 0.7;
       s.connect(g).connect(audioCtx.destination);
       s.start(0);
       return;
@@ -684,7 +697,7 @@ gunN.onclick = () => { settings.gunFlip = false; syncSettingsUI(); applyGunOrien
 gunF.onclick = () => { settings.gunFlip = true; syncSettingsUI(); applyGunOrientation(); };
 carN.onclick = () => { settings.carFlip = false; syncSettingsUI(); applyCarOrientation(); };
 carF.onclick = () => { settings.carFlip = true; syncSettingsUI(); applyCarOrientation(); };
-sndOn.onclick = () => { settings.sound = true; syncSettingsUI(); };
+sndOn.onclick = () => { settings.sound = true; syncSettingsUI(); initAudio(); };
 sndOff.onclick = () => { settings.sound = false; syncSettingsUI(); };
 
 const sensSlider = document.getElementById('sens-slider'), sensVal = document.getElementById('sens-val');
@@ -721,7 +734,7 @@ document.addEventListener('mousemove', (e) => { if (document.pointerLockElement 
 
 function doJump() { if (isPlaying && !carMounted && !editingPositions && onGround) { velY = JUMP_SPEED; onGround = false; } }
 function toggleRun(f) { if (!editingPositions) { isRunning = f !== undefined ? f : !isRunning; btnRun.classList.toggle('active', isRunning); } }
-function startFire() { if (!editingPositions && !carMounted && hasGun) { isFiring = true; btnFire.classList.add('active'); fireGun(); } }
+function startFire() { if (!editingPositions && !carMounted && hasGun) { initAudio(); isFiring = true; btnFire.classList.add('active'); fireGun(); } }
 function stopFire() { isFiring = false; btnFire.classList.remove('active'); }
 
 btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); doJump(); }, { passive: false }); btnJump.addEventListener('mousedown', doJump);
@@ -920,11 +933,11 @@ function updatePlayer(dt) {
   muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 55); flashMat.opacity = Math.max(0, flashMat.opacity - dt * 14);
 
   if (fpsGunPivot) {
-    const bx = settings.gunFlip ? -0.24 : 0.24;
+    const bx = settings.gunFlip ? -0.22 : 0.22;
     fpsGunPivot.position.set(
       bx + (currentMoveSpeed > 0.3 ? Math.cos(bobTimer * 0.5) * 0.012 * speedRatio : 0),
-      -0.22 + recoilKick * 0.045 - (currentMoveSpeed > 0.3 ? Math.abs(Math.sin(bobTimer * 0.5)) * 0.015 * speedRatio : 0),
-      -0.5 + recoilKick * 0.18
+      -0.20 + recoilKick * 0.045 - (currentMoveSpeed > 0.3 ? Math.abs(Math.sin(bobTimer * 0.5)) * 0.015 * speedRatio : 0),
+      -0.48 + recoilKick * 0.18
     );
     fpsGunPivot.rotation.x = recoilKick * 0.38;
   }
