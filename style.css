@@ -60,7 +60,6 @@ input[type="range"] { width: 100%; accent-color: #38bdf8; height: 24px; }
 }
 .toggle-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
 
-/* TELEFON */
 .phone {
   position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center;
   background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px); padding: 18px;
@@ -93,7 +92,6 @@ input[type="range"] { width: 100%; accent-color: #38bdf8; height: 24px; }
 }
 #bag-list { text-align: left; font-size: 13px; color: #cbd5e1; line-height: 1.7; }
 
-/* HUD */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 36; }
 #top-bar {
   position: absolute; top: max(10px, env(safe-area-inset-top));
