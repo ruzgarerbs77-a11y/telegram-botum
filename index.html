@@ -1,222 +1,628 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TG Resolve</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh;
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-    background: #0d0f12; color: #d7dde5;
-    display: flex; justify-content: center; padding: 40px 16px;
-  }
-  .wrap { width: 100%; max-width: 720px; }
-  h1 { font-size: 18px; font-weight: 600; letter-spacing: .5px; margin: 0 0 4px; color: #9fe870; }
-  .sub { font-size: 12px; color: #5c6672; margin-bottom: 24px; }
-  .row { display: flex; gap: 8px; margin-bottom: 20px; }
-  input {
-    flex: 1; padding: 12px 14px; font: inherit; font-size: 14px;
-    background: #14181d; border: 1px solid #242b33; border-radius: 6px;
-    color: #d7dde5; outline: none;
-  }
-  input:focus { border-color: #9fe870; }
-  button {
-    padding: 12px 20px; font: inherit; font-size: 14px; font-weight: 600;
-    background: #9fe870; color: #0d0f12; border: 0; border-radius: 6px;
-    cursor: pointer;
-  }
-  button:disabled { opacity: .4; cursor: default; }
-  .card {
-    background: #14181d; border: 1px solid #242b33; border-radius: 6px;
-    padding: 14px 16px; margin-bottom: 12px; font-size: 13px; line-height: 1.5;
-  }
-  .card h2 { font-size: 12px; color: #5c6672; margin: 0 0 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
-  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; }
-  .k { color: #5c6672; }
-  .v { color: #d7dde5; word-break: break-all; }
-  .ok { color: #9fe870; }
-  .err { color: #e87070; }
-  .muted { color: #5c6672; }
-  a { color: #6fb8ff; }
-  .note { font-size: 12px; color: #5c6672; margin-top: 24px; line-height: 1.6; }
-  .note b { color: #9fe870; font-weight: 600; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Rio Açık Dünya 3D</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Ortak Panel */
+    .overlay {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.72), rgba(2, 6, 23, 0.94));
+      backdrop-filter: blur(8px); z-index: 30; padding: 20px;
+    }
+    .hidden { display: none !important; }
+
+    .card {
+      width: 100%; max-width: 380px; background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 20px;
+      padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center;
+    }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: 0.5px; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { margin: 0 0 22px; font-size: 13px; color: #94a3b8; }
+
+    .btn {
+      width: 100%; padding: 14px; margin: 7px 0; border: none; border-radius: 12px;
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4); }
+    .btn-secondary { background: rgba(51, 65, 85, 0.9); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.2); }
+
+    /* Ayar satırları */
+    .setting-row { text-align: left; margin: 14px 0; }
+    .setting-row label { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .toggle-group { display: flex; gap: 8px; }
+    .toggle-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.25); background: #0f172a; color: #94a3b8; font-weight: 600; }
+    .toggle-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+    /* Oyun İçi HUD */
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    #crosshair {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 18px; height: 18px; opacity: 0.85;
+    }
+    #crosshair::before, #crosshair::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 4px #000; }
+    #crosshair::before { top: 8px; left: 0; width: 18px; height: 2px; }
+    #crosshair::after { left: 8px; top: 0; width: 2px; height: 18px; }
+
+    #top-bar {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 600; pointer-events: auto;
+    }
+    #pause-btn { cursor: pointer; background: rgba(15, 23, 42, 0.75); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 8px 12px; font-weight: 700; pointer-events: auto; }
+
+    /* Dokunmatik Kontroller */
+    #touch-controls { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+    #look-zone { position: fixed; top: 0; right: 0; width: 55%; height: 100%; pointer-events: auto; }
+
+    #joy-base {
+      position: fixed; left: 26px; bottom: 26px; width: 124px; height: 124px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.25); pointer-events: auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #joy-stick {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.75); border: 2px solid #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+
+    #action-pad {
+      position: fixed; right: 24px; bottom: 24px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; pointer-events: auto;
+    }
+    .act-btn {
+      width: 68px; height: 68px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35);
+      background: rgba(15, 23, 42, 0.6); color: #fff; font-weight: 800; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .act-btn.fire { background: rgba(239, 68, 68, 0.78); grid-column: span 2; width: 148px; height: 62px; border-radius: 18px; font-size: 15px; letter-spacing: 1px; }
+    .act-btn:active, .act-btn.active { transform: scale(0.92); background: rgba(56, 189, 248, 0.85); }
+    .act-btn.fire:active, .act-btn.fire.active { background: rgba(220, 38, 38, 0.95); }
+
+    /* Yükleniyor */
+    #loading-text { font-size: 12px; color: #38bdf8; margin-top: 10px; min-height: 18px; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>TG RESOLVE</h1>
-  <div class="sub">@username → t.me sayfası, arşiv, tgstat — tarayıcıdan</div>
 
-  <div class="row">
-    <input id="u" placeholder="username (baştaki @ olmadan)" autocomplete="off">
-    <button id="go">Sorgula</button>
+  <!-- ANA MENÜ -->
+  <div id="menu-screen" class="overlay">
+    <div class="card">
+      <h1>RIO 3D FPS</h1>
+      <p class="subtitle">Açık Dünya • Low-Poly Aksiyon</p>
+      <button id="start-btn" class="btn btn-primary">OYUNA BAŞLA</button>
+      <button id="open-settings-btn" class="btn btn-secondary">AYARLAR</button>
+      <button id="open-controls-btn" class="btn btn-secondary">BUTON AYARLARI</button>
+      <div id="loading-text">Modeller yükleniyor...</div>
+    </div>
   </div>
 
-  <div id="out"></div>
-
-  <div class="note">
-    <b>Not:</b> Telegram geçmiş username'i hiçbir yerde tutmaz. Eski isim ancak
-    dışarıda bir yere linklendiyse çıkar — arşiv snapshot'ları en umut verici kaynak.
-    Tarayıcıdan CORS'a takılan kaynaklar <span class="err">err</span> döner;
-    onlar için proxy ya da Python sürümü gerekir.
+  <!-- AYARLAR -->
+  <div id="settings-screen" class="overlay hidden">
+    <div class="card">
+      <h1>AYARLAR</h1>
+      <div class="setting-row">
+        <label>Kamera Modu</label>
+        <div class="toggle-group">
+          <button id="mode-fps" class="toggle-btn active">FPS (El+Silah)</button>
+          <button id="mode-tps" class="toggle-btn">TPS (Karakter)</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label>Dönüş Hassasiyeti <span id="sens-val">1.0</span></label>
+        <input id="sens-slider" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
+      </div>
+      <div class="setting-row">
+        <label>Oto Ateş (Basılı Tutunca)</label>
+        <div class="toggle-group">
+          <button id="auto-on" class="toggle-btn active">AÇIK</button>
+          <button id="auto-off" class="toggle-btn">TEK TEK</button>
+        </div>
+      </div>
+      <button id="back-from-settings" class="btn btn-primary">KAYDET & DÖN</button>
+    </div>
   </div>
-</div>
 
-<script>
-const $ = s => document.querySelector(s);
-const out = $('#out');
+  <!-- BUTON AYARLARI -->
+  <div id="controls-screen" class="overlay hidden">
+    <div class="card">
+      <h1>BUTON AYARLARI</h1>
+      <div class="setting-row">
+        <label>Buton Boyutu <span id="btn-scale-val">100%</span></label>
+        <input id="btn-scale-slider" type="range" min="0.7" max="1.35" step="0.05" value="1.0" />
+      </div>
+      <div class="setting-row">
+        <label>Buton Şeffaflığı <span id="btn-alpha-val">85%</span></label>
+        <input id="btn-alpha-slider" type="range" min="0.25" max="1.0" step="0.05" value="0.85" />
+      </div>
+      <button id="back-from-controls" class="btn btn-primary">KAYDET & DÖN</button>
+    </div>
+  </div>
 
-function card(title, body) {
-  const d = document.createElement('div');
-  d.className = 'card';
-  d.innerHTML = `<h2>${title}</h2>${body}`;
-  out.appendChild(d);
-}
+  <!-- OYUN İÇİ HUD -->
+  <div id="hud" class="hidden">
+    <div id="top-bar">
+      <div class="hud-pill" id="fps-counter">FPS: --</div>
+      <div class="hud-pill" id="ammo-pill">MERMİ: ∞</div>
+      <button id="pause-btn">MENÜ</button>
+    </div>
+    <div id="crosshair"></div>
+  </div>
 
-function kv(pairs) {
-  return '<div class="kv">' + pairs.map(([k, v]) =>
-    `<div class="k">${k}</div><div class="v">${v ?? '<span class="muted">—</span>'}</div>`
-  ).join('') + '</div>';
-}
+  <!-- DOKUNMATİK KONTROLLER -->
+  <div id="touch-controls" class="hidden">
+    <div id="look-zone"></div>
+    <div id="joy-base"><div id="joy-stick"></div></div>
+    <div id="action-pad">
+      <button id="btn-jump" class="act-btn">ZIPLA</button>
+      <button id="btn-run" class="act-btn">KOŞ</button>
+      <button id="btn-fire" class="act-btn fire">ATEŞ</button>
+    </div>
+  </div>
 
-// t.me sayfası — CORS kapalı, doğrudan fetch çalışmaz.
-// CORS proxy üzerinden dener; birden fazla proxy düşer.
-async function resolveTme(username) {
-  const url = `https://t.me/${username}`;
-  const proxies = [
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-    `https://corsproxy.io/?${encodeURIComponent(url)}`,
-  ];
-  for (const p of proxies) {
-    try {
-      const r = await fetch(p, { signal: AbortSignal.timeout(15000) });
-      if (!r.ok) continue;
-      const html = await r.text();
-      return { html, proxy: p.split('/')[2] };
-    } catch (e) { /* sıradaki */ }
-  }
-  return { html: null };
-}
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
 
-function parseTme(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const meta = p => doc.querySelector(`meta[property="${p}"]`)?.content?.trim() || null;
-  const text = sel => doc.querySelector(sel)?.textContent?.trim() || null;
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-  const title = text('.tgme_page_title');
-  const extra = text('.tgme_page_extra');
-  const desc  = meta('og:description');
-
-  // Kullanıcı mı kanal mı: extra "123 members" ise kanal/grup, "@username" ise kullanıcı
-  const isChannel = /members?|subscribers?|online/i.test(extra || '');
-  const kind = isChannel ? 'kanal/grup' : (title ? 'kullanıcı' : 'bilinmiyor');
-
-  return {
-    bulundu: !!(title || desc),
-    tür: kind,
-    isim: meta('og:title') || title,
-    kullanıcı_adı: text('.tgme_page_additional') || null,
-    bio: desc,
-    extra: extra,
-    url: `https://t.me/${username}`,
-  };
-}
-
-// archive.org CDX — CORS açık, çalışır. Eski snapshot URL'leri eski ismi taşır.
-async function archiveSnapshots(username) {
-  const cdx = `https://web.archive.org/cdx/search/cdx?url=t.me/${username}`
-            + `&output=json&limit=50&fl=timestamp,original,statuscode&collapse=digest`;
-  try {
-    const r = await fetch(cdx, { signal: AbortSignal.timeout(20000) });
-    if (!r.ok) return { error: `HTTP ${r.status}` };
-    const rows = await r.json();
-    if (rows.length <= 1) return { snapshots: [] };
-    return {
-      snapshots: rows.slice(1).map(([ts, orig, sc]) => ({
-        zaman: ts, orijinal: orig, durum: sc,
-        link: `https://web.archive.org/web/${ts}/${orig}`,
-      })),
+    // === AYARLAR ===
+    const settings = {
+      mode: 'fps', // 'fps' veya 'tps'
+      sensitivity: 1.0,
+      autoFire: true,
+      btnScale: 1.0,
+      btnAlpha: 0.85
     };
-  } catch (e) { return { error: e.message }; }
-}
 
-// tgstat — CORS kapalı, proxy üzerinden.
-async function tgstat(username) {
-  const url = `https://tgstat.com/channel/@${username}`;
-  const p = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-  try {
-    const r = await fetch(p, { signal: AbortSignal.timeout(15000) });
-    if (!r.ok) return { error: `HTTP ${r.status}` };
-    const html = await r.text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    return {
-      durum: 'ok',
-      isim: doc.querySelector('h1')?.textContent?.trim() || null,
-      not: 'ücretsiz kısım sınırlı — geçmiş isim değişiklikleri ücretli olabilir',
+    // === SAHNE & RENDER ===
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#60a5fa');
+    scene.fog = new THREE.Fog('#93c5fd', 45, 220);
+
+    const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 400);
+    scene.add(camera);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // Işıklar
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.35));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.6);
+    sun.position.set(40, 80, 30);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    // === OYUNCU FİZİK GRUBU ===
+    const player = new THREE.Group();
+    player.position.set(0, 6, 18);
+    scene.add(player);
+
+    // TPS Karakter Konteyneri
+    const tpsRig = new THREE.Group();
+    player.add(tpsRig);
+
+    // FPS El + Silah Konteyneri (Kameraya bağlı)
+    const fpsRig = new THREE.Group();
+    camera.add(fpsRig);
+
+    // Namludan çıkan ateş ışığı (Muzzle Flash)
+    const muzzleLight = new THREE.PointLight(0xffb703, 0, 8);
+    muzzleLight.position.set(0.28, -0.18, -1.1);
+    fpsRig.add(muzzleLight);
+
+    const loader = new GLTFLoader();
+    const loadingText = document.getElementById('loading-text');
+    let loadedCount = 0;
+    const totalToTrack = 7;
+
+    function tickLoad(name) {
+      loadedCount++;
+      loadingText.textContent = loadedCount >= totalToTrack
+        ? 'Tüm modeller hazır!'
+        : `Yükleniyor: ${name} (${loadedCount}/${totalToTrack})`;
+    }
+
+    // 1. Şehir Haritası (city.glb)
+    let cityMesh = null;
+    loader.load('./city.glb', (gltf) => {
+      cityMesh = gltf.scene;
+      // Haritayı ortala ve makul bir ölçeğe getir
+      const box = new THREE.Box3().setFromObject(cityMesh);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const scale = 90 / Math.max(size.x, size.z, 1);
+      cityMesh.scale.setScalar(scale);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      cityMesh.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+      scene.add(cityMesh);
+      tickLoad('city.glb');
+    }, undefined, () => tickLoad('city.glb (bulunamadı)'));
+
+    // 2. FPS Eller (fps.glb)
+    loader.load('./fps.glb', (gltf) => {
+      const arms = gltf.scene;
+      arms.scale.setScalar(0.55);
+      arms.position.set(0, -0.42, -0.58);
+      arms.rotation.y = Math.PI;
+      fpsRig.add(arms);
+      tickLoad('fps.glb');
+    }, undefined, () => tickLoad('fps.glb (henüz yüklenmedi)'));
+
+    // 3. Animasyonlu Silah (gun.glb)
+    let gunMixer = null;
+    let gunAction = null;
+    let gunObj = null;
+    loader.load('./gun.glb', (gltf) => {
+      gunObj = gltf.scene;
+      gunObj.scale.setScalar(0.32);
+      gunObj.position.set(0.28, -0.26, -0.62);
+      gunObj.rotation.y = Math.PI;
+      fpsRig.add(gunObj);
+
+      if (gltf.animations && gltf.animations.length > 0) {
+        gunMixer = new THREE.AnimationMixer(gunObj);
+        gunAction = gunMixer.clipAction(gltf.animations[0]);
+        gunAction.setLoop(THREE.LoopOnce);
+        gunAction.clampWhenFinished = false;
+      }
+      tickLoad('gun.glb');
+    }, undefined, () => tickLoad('gun.glb (bulunamadı)'));
+
+    // 4. TPS Karakter & Animasyonlar (idle, walk, run, jump)
+    const charModels = {};
+    let currentAnimState = 'idle';
+    const charMixers = {};
+
+    function loadCharModel(key, file) {
+      loader.load(file, (gltf) => {
+        const obj = gltf.scene;
+        obj.scale.setScalar(1.2);
+        obj.rotation.y = Math.PI;
+        obj.visible = (key === 'idle');
+        tpsRig.add(obj);
+        charModels[key] = obj;
+        if (gltf.animations && gltf.animations.length > 0) {
+          const m = new THREE.AnimationMixer(obj);
+          const a = m.clipAction(gltf.animations[0]);
+          a.play();
+          charMixers[key] = m;
+        }
+        tickLoad(file);
+      }, undefined, () => tickLoad(`${file} (hata)`));
+    }
+    loadCharModel('idle', './idle.glb');
+    loadCharModel('walk', './walk.glb');
+    loadCharModel('run', './run.glb');
+    loadCharModel('jump', './jump.glb');
+
+    function setCharState(state) {
+      if (currentAnimState === state) return;
+      currentAnimState = state;
+      Object.keys(charModels).forEach(k => {
+        if (charModels[k]) charModels[k].visible = (k === state);
+      });
+    }
+
+    // === KONTROL & FİZİK ===
+    let isPlaying = false;
+    let yaw = 0, pitch = 0;
+    let velY = 0;
+    let onGround = true;
+    const keys = {};
+    let joyVec = { x: 0, y: 0 };
+    let isRunning = false;
+    let isFiring = false;
+    let fireCooldown = 0;
+    let recoilZ = 0;
+
+    function applyCameraMode() {
+      if (settings.mode === 'fps') {
+        fpsRig.visible = true;
+        tpsRig.visible = false;
+        camera.position.set(0, 1.65, 0);
+      } else {
+        fpsRig.visible = false;
+        tpsRig.visible = true;
+      }
+    }
+
+    function applyButtonStyle() {
+      const joy = document.getElementById('joy-base');
+      const pad = document.getElementById('action-pad');
+      joy.style.transform = `scale(${settings.btnScale})`;
+      joy.style.opacity = settings.btnAlpha;
+      pad.style.transform = `scale(${settings.btnScale})`;
+      pad.style.transformOrigin = 'bottom right';
+      pad.style.opacity = settings.btnAlpha;
+    }
+
+    // === MENÜ ETKİLEŞİMLERİ ===
+    const menuEl = document.getElementById('menu-screen');
+    const settingsEl = document.getElementById('settings-screen');
+    const controlsEl = document.getElementById('controls-screen');
+    const hudEl = document.getElementById('hud');
+    const touchEl = document.getElementById('touch-controls');
+
+    document.getElementById('start-btn').onclick = () => {
+      menuEl.classList.add('hidden');
+      hudEl.classList.remove('hidden');
+      touchEl.classList.remove('hidden');
+      isPlaying = true;
+      applyCameraMode();
+      applyButtonStyle();
     };
-  } catch (e) { return { error: e.message }; }
-}
+    document.getElementById('pause-btn').onclick = () => {
+      isPlaying = false;
+      hudEl.classList.add('hidden');
+      touchEl.classList.add('hidden');
+      menuEl.classList.remove('hidden');
+    };
+    document.getElementById('open-settings-btn').onclick = () => {
+      menuEl.classList.add('hidden');
+      settingsEl.classList.remove('hidden');
+    };
+    document.getElementById('back-from-settings').onclick = () => {
+      settingsEl.classList.add('hidden');
+      menuEl.classList.remove('hidden');
+    };
+    document.getElementById('open-controls-btn').onclick = () => {
+      menuEl.classList.add('hidden');
+      controlsEl.classList.remove('hidden');
+    };
+    document.getElementById('back-from-controls').onclick = () => {
+      controlsEl.classList.add('hidden');
+      menuEl.classList.remove('hidden');
+    };
 
-async function run() {
-  const username = $('#u').value.trim().replace(/^@/, '');
-  if (!username) return;
-  $('#go').disabled = true;
-  out.innerHTML = '';
-  card('t.me sayfası', '<span class="muted">çekiliyor…</span>');
+    // Mod Seçimi
+    document.getElementById('mode-fps').onclick = (e) => {
+      settings.mode = 'fps';
+      e.target.classList.add('active');
+      document.getElementById('mode-tps').classList.remove('active');
+    };
+    document.getElementById('mode-tps').onclick = (e) => {
+      settings.mode = 'tps';
+      e.target.classList.add('active');
+      document.getElementById('mode-fps').classList.remove('active');
+    };
+    document.getElementById('auto-on').onclick = (e) => {
+      settings.autoFire = true;
+      e.target.classList.add('active');
+      document.getElementById('auto-off').classList.remove('active');
+    };
+    document.getElementById('auto-off').onclick = (e) => {
+      settings.autoFire = false;
+      e.target.classList.add('active');
+      document.getElementById('auto-on').classList.remove('active');
+    };
 
-  const [tme, arch, tg] = await Promise.all([
-    resolveTme(username),
-    archiveSnapshots(username),
-    tgstat(username),
-  ]);
+    // Sürgüler
+    document.getElementById('sens-slider').oninput = (e) => {
+      settings.sensitivity = parseFloat(e.target.value);
+      document.getElementById('sens-val').textContent = settings.sensitivity.toFixed(1);
+    };
+    document.getElementById('btn-scale-slider').oninput = (e) => {
+      settings.btnScale = parseFloat(e.target.value);
+      document.getElementById('btn-scale-val').textContent = Math.round(settings.btnScale * 100) + '%';
+    };
+    document.getElementById('btn-alpha-slider').oninput = (e) => {
+      settings.btnAlpha = parseFloat(e.target.value);
+      document.getElementById('btn-alpha-val').textContent = Math.round(settings.btnAlpha * 100) + '%';
+    };
 
-  out.innerHTML = '';
+    // === DOKUNMATİK JOYSTICK ===
+    const joyBase = document.getElementById('joy-base');
+    const joyStick = document.getElementById('joy-stick');
+    let joyId = null, joyCenter = { x: 0, y: 0 };
 
-  // 1 — t.me
-  if (tme.html) {
-    const info = parseTme(tme.html);
-    card('1 · t.me sayfası', kv([
-      ['bulundu', info.bulundu ? '<span class="ok">evet</span>' : '<span class="err">hayır</span>'],
-      ['tür', info.tür],
-      ['isim', info.isim],
-      ['kullanıcı adı', info.kullanıcı_adı],
-      ['bio', info.bio],
-      ['extra', info.extra],
-      ['kaynak', `proxy: ${tme.proxy}`],
-    ]));
-  } else {
-    card('1 · t.me sayfası', '<span class="err">CORS/proxy başarısız — sayfa çekilemedi</span>');
-  }
+    joyBase.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      joyId = t.identifier;
+      const r = joyBase.getBoundingClientRect();
+      joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    joyBase.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) {
+          const dx = t.clientX - joyCenter.x;
+          const dy = t.clientY - joyCenter.y;
+          const max = 42;
+          const dist = Math.hypot(dx, dy);
+          const clamped = Math.min(dist, max);
+          const angle = Math.atan2(dy, dx);
+          const ox = Math.cos(angle) * clamped;
+          const oy = Math.sin(angle) * clamped;
+          joyStick.style.transform = `translate(${ox}px, ${oy}px)`;
+          joyVec.x = ox / max;
+          joyVec.y = oy / max;
+        }
+      }
+    }, { passive: false });
+    joyBase.addEventListener('touchend', () => {
+      joyId = null;
+      joyVec = { x: 0, y: 0 };
+      joyStick.style.transform = 'translate(0, 0)';
+    });
 
-  // 2 — archive.org
-  if (arch.error) {
-    card('2 · archive.org snapshot', `<span class="err">${arch.error}</span>`);
-  } else if (!arch.snapshots.length) {
-    card('2 · archive.org snapshot', '<span class="muted">snapshot yok</span>');
-  } else {
-    const rows = arch.snapshots.map(s =>
-      `<a href="${s.link}" target="_blank">${s.zaman}</a> — ${s.orijinal} <span class="muted">(${s.durum})</span>`
-    ).join('<br>');
-    card('2 · archive.org snapshot', `<div class="v">${rows}</div>`);
-  }
+    // === DOKUNMATİK KAMERA ===
+    const lookZone = document.getElementById('look-zone');
+    let lookId = null, lastLook = { x: 0, y: 0 };
+    lookZone.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      lookId = t.identifier;
+      lastLook = { x: t.clientX, y: t.clientY };
+    });
+    lookZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookId) {
+          const dx = t.clientX - lastLook.x;
+          const dy = t.clientY - lastLook.y;
+          yaw -= dx * 0.0045 * settings.sensitivity;
+          pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * 0.0038 * settings.sensitivity));
+          lastLook = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: false });
+    lookZone.addEventListener('touchend', () => { lookId = null; });
 
-  // 3 — tgstat
-  if (tg.error) {
-    card('3 · tgstat', `<span class="err">${tg.error}</span>`);
-  } else {
-    card('3 · tgstat', kv([
-      ['isim', tg.isim],
-      ['not', tg.not],
-    ]));
-  }
+    // === BUTONLAR ===
+    const btnJump = document.getElementById('btn-jump');
+    const btnRun = document.getElementById('btn-run');
+    const btnFire = document.getElementById('btn-fire');
 
-  $('#go').disabled = false;
-}
+    function doJump() {
+      if (onGround) { velY = 0.24; onGround = false; }
+    }
+    btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); doJump(); });
+    btnJump.addEventListener('mousedown', doJump);
 
-$('#go').addEventListener('click', run);
-$('#u').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
-</script>
+    btnRun.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      isRunning = !isRunning;
+      btnRun.classList.toggle('active', isRunning);
+    });
+    btnRun.addEventListener('mousedown', () => {
+      isRunning = !isRunning;
+      btnRun.classList.toggle('active', isRunning);
+    });
+
+    function fireGun() {
+      if (fireCooldown > 0) return;
+      fireCooldown = 0.14;
+      recoilZ = 0.12;
+      muzzleLight.intensity = 6;
+      if (gunAction) {
+        gunAction.reset();
+        gunAction.play();
+      }
+    }
+    btnFire.addEventListener('touchstart', (e) => { e.preventDefault(); isFiring = true; fireGun(); });
+    btnFire.addEventListener('touchend', () => { isFiring = false; });
+    btnFire.addEventListener('mousedown', () => { isFiring = true; fireGun(); });
+    btnFire.addEventListener('mouseup', () => { isFiring = false; });
+
+    // Klavye Desteği (PC)
+    addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Space') doJump();
+      if (e.code === 'ShiftLeft') isRunning = true;
+    });
+    addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'ShiftLeft') isRunning = false;
+    });
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    // === ANA DÖNGÜ ===
+    const clock = new THREE.Clock();
+    const fpsEl = document.getElementById('fps-counter');
+    let frameCount = 0, fpsTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // FPS Sayacı
+      frameCount++;
+      fpsTimer += dt;
+      if (fpsTimer >= 0.5) {
+        fpsEl.textContent = `FPS: ${Math.round(frameCount / fpsTimer)}`;
+        frameCount = 0;
+        fpsTimer = 0;
+      }
+
+      if (gunMixer) gunMixer.update(dt);
+      Object.values(charMixers).forEach(m => m.update(dt));
+
+      if (isPlaying) {
+        // Hareket Girişi
+        let moveX = joyVec.x;
+        let moveZ = joyVec.y;
+        if (keys['KeyW']) moveZ -= 1;
+        if (keys['KeyS']) moveZ += 1;
+        if (keys['KeyA']) moveX -= 1;
+        if (keys['KeyD']) moveX += 1;
+
+        const moving = Math.hypot(moveX, moveZ) > 0.1;
+        const speed = (isRunning ? 15 : 8) * dt;
+
+        const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+        const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+
+        player.position.addScaledVector(forward, -moveZ * speed);
+        player.position.addScaledVector(right, moveX * speed);
+        player.rotation.y = yaw;
+
+        // Basit Yerçekimi
+        velY -= 0.012;
+        player.position.y += velY;
+        const groundLevel = 2.0;
+        if (player.position.y <= groundLevel) {
+          player.position.y = groundLevel;
+          velY = 0;
+          onGround = true;
+        }
+
+        // Kamera Güncelleme
+        if (settings.mode === 'fps') {
+          camera.position.set(player.position.x, player.position.y + 1.65, player.position.z);
+          camera.rotation.order = 'YXZ';
+          camera.rotation.y = yaw;
+          camera.rotation.x = pitch;
+        } else {
+          const offset = new THREE.Vector3(0, 3.2, 6.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+          camera.position.copy(player.position).add(offset);
+          camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
+        }
+
+        // TPS Animasyon Seçimi
+        if (!onGround) setCharState('jump');
+        else if (moving && isRunning) setCharState('run');
+        else if (moving) setCharState('walk');
+        else setCharState('idle');
+
+        // Ateş & Geri Tepme
+        if (fireCooldown > 0) fireCooldown -= dt;
+        if (isFiring && settings.autoFire) fireGun();
+        muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 45);
+        recoilZ = THREE.MathUtils.lerp(recoilZ, 0, 0.25);
+        fpsRig.position.set(0, moving ? Math.sin(performance.now() * 0.012) * 0.015 : 0, recoilZ);
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
 </body>
 </html>
