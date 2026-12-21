@@ -17,7 +17,6 @@
     h1{margin:0 0 4px;font-size:28px;font-weight:900;background:linear-gradient(90deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
     .subtitle{margin:0 0 16px;font-size:13px;color:#94a3b8}
     .text-input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(148,163,184,.3);background:#0f172a;color:#f8fafc;font-size:14px;font-weight:600;outline:none}
-    .text-input:focus{border-color:#38bdf8}
     .btn{width:100%;padding:13px;margin:6px 0;border:none;border-radius:13px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .12s ease}
     .btn:active{transform:scale(.97)}
     .btn-primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 8px 20px rgba(14,165,233,.35)}
@@ -72,7 +71,6 @@
 </head>
 <body>
 
-  <!-- MENÜ -->
   <div id="menu-screen" class="overlay">
     <div class="card">
       <div class="badge">PVP • LOW-POLY</div>
@@ -89,7 +87,6 @@
     </div>
   </div>
 
-  <!-- AYARLAR -->
   <div id="settings-screen" class="overlay hidden">
     <div class="card">
       <h1>AYARLAR</h1>
@@ -122,7 +119,6 @@
     </div>
   </div>
 
-  <!-- BUTON AYARLARI -->
   <div id="controls-screen" class="overlay hidden">
     <div class="card">
       <h1>BUTON AYARLARI</h1>
@@ -138,7 +134,6 @@
     </div>
   </div>
 
-  <!-- TELEFON -->
   <div id="phone-screen" class="phone hidden">
     <div class="phone-frame">
       <div class="phone-header">
@@ -162,7 +157,6 @@
     </div>
   </div>
 
-  <!-- HUD -->
   <div id="hud" class="hidden">
     <div id="top-bar">
       <div class="hud-left">
@@ -188,7 +182,6 @@
     <div id="toast-container"></div>
   </div>
 
-  <!-- DOKUNMATİK -->
   <div id="touch-controls" class="hidden">
     <div id="look-zone"></div>
     <div id="joy-base"><div id="joy-stick"></div></div>
@@ -229,13 +222,17 @@
     scene.background = new THREE.Color('#60a5fa');
     scene.fog = new THREE.Fog('#93c5fd', 80, 340);
 
-    const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.05, 600);
+    const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.05, 800);
+    // Güvenli başlangıç: gökyüzüne bakar
+    camera.position.set(0, 2.0, 0);
+    camera.rotation.set(-0.05, 0, 0);
     scene.add(camera);
 
     const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.background = '#60a5fa';
     document.body.appendChild(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.45));
@@ -243,13 +240,13 @@
     sun.position.set(60, 110, 45);
     scene.add(sun);
 
-    // Yedek zemin (harita gelmezse)
+    // Yedek düz zemin (her zaman y=0)
     const fallbackGround = new THREE.Mesh(
-      new THREE.PlaneGeometry(300,300),
+      new THREE.PlaneGeometry(400,400),
       new THREE.MeshStandardMaterial({ color:0x3f6212, roughness:1 })
     );
     fallbackGround.rotation.x = -Math.PI/2;
-    fallbackGround.position.y = -2;
+    fallbackGround.position.y = 0;
     scene.add(fallbackGround);
 
     // ================= OYUNCU =================
@@ -272,38 +269,22 @@
     // ================= UI =================
     const $ = (id) => document.getElementById(id);
     const loadingText = $('loading-text');
-    const startBtn = $('start-btn');
-    const menuEl = $('menu-screen');
-    const settingsEl = $('settings-screen');
-    const controlsEl = $('controls-screen');
-    const hudEl = $('hud');
-    const touchEl = $('touch-controls');
-    const phoneScreen = $('phone-screen');
-    const scorePill = $('score-pill');
-    const ammoPill = $('ammo-pill');
-    const crosshairEl = $('crosshair');
-    const hitmarkerEl = $('hitmarker');
-    const toastContainer = $('toast-container');
-    const nameInput = $('name-input');
-    nameInput.value = settings.name;
+    const menuEl = $('menu-screen'), settingsEl = $('settings-screen'), controlsEl = $('controls-screen');
+    const hudEl = $('hud'), touchEl = $('touch-controls'), phoneScreen = $('phone-screen');
+    const scorePill = $('score-pill'), ammoPill = $('ammo-pill');
+    const crosshairEl = $('crosshair'), hitmarkerEl = $('hitmarker'), toastContainer = $('toast-container');
+    const nameInput = $('name-input'); nameInput.value = settings.name;
 
     const setLoading = (t) => { if (loadingText) loadingText.textContent = t; };
     function showToast(text) {
       if (!toastContainer) return;
-      const el = document.createElement('div');
-      el.className = 'toast';
-      el.textContent = text;
-      toastContainer.appendChild(el);
-      setTimeout(() => el.remove(), 1500);
+      const el = document.createElement('div'); el.className = 'toast'; el.textContent = text;
+      toastContainer.appendChild(el); setTimeout(() => el.remove(), 1500);
     }
 
     // ================= SES =================
     const gunAudioPool = [];
-    for (let i = 0; i < 4; i++) {
-      const a = new Audio('./glockses.mp3');
-      a.preload = 'auto';
-      gunAudioPool.push(a);
-    }
+    for (let i = 0; i < 4; i++) { const a = new Audio('./glockses.mp3'); a.preload = 'auto'; gunAudioPool.push(a); }
     let gunAudioIdx = 0;
     function playGunSound() {
       if (!settings.sound) return;
@@ -311,30 +292,29 @@
       try { a.currentTime = 0; a.volume = 0.6; a.play().catch(()=>{}); } catch {}
     }
 
-    // ================= ŞEHİR =================
+    // ================= ŞEHİR (ORİJİNAL FORMÜL) =================
     const gltfLoader = new GLTFLoader();
     gltfLoader.load(
       './city.glb',
       (gltf) => {
-        const city = gltf.scene;
-        city.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(city);
-        const size = new THREE.Vector3();
-        box.getSize(size);
-        const scale = 220 / Math.max(size.x, size.z, 1);
-        city.scale.setScalar(scale);
-        const center = new THREE.Vector3();
-        box.getCenter(center);
-        city.position.set(-center.x * scale, -box.min.y * scale - 1.5, -center.z * scale);
-        scene.add(city);
-        fallbackGround.visible = false;
-        setLoading('Şehir hazır!');
+        try {
+          const city = gltf.scene;
+          city.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(city);
+          const size = new THREE.Vector3(); box.getSize(size);
+          const scale = 220 / Math.max(size.x, size.z, 1);
+          city.scale.setScalar(scale);
+          const center = new THREE.Vector3(); box.getCenter(center);
+          city.position.set(-center.x * scale, -box.min.y * scale - 1.5, -center.z * scale);
+          scene.add(city);
+          fallbackGround.visible = false;
+          setLoading('Şehir hazır!');
+        } catch (e) {
+          setLoading('Harita işlenemedi, düz zemin.');
+        }
       },
       undefined,
-      () => {
-        fallbackGround.visible = true;
-        setLoading('city.glb yüklenemedi, düz zemin kullanılıyor.');
-      }
+      () => { fallbackGround.visible = true; setLoading('city.glb yüklenemedi, düz zemin.'); }
     );
 
     // ================= SİLAH =================
@@ -407,23 +387,24 @@
     gltfLoader.load(
       './gun.glb',
       (gltf) => {
-        const finalGroup = new THREE.Group();
-        const raw = gltf.scene;
-        raw.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(raw);
-        const size = new THREE.Vector3(); box.getSize(size);
-        const maxLen = Math.max(size.x, size.y, size.z, 0.001);
-        raw.scale.setScalar(0.36 / maxLen);
-        raw.updateMatrixWorld(true);
-        const box2 = new THREE.Box3().setFromObject(raw);
-        const center = new THREE.Vector3(); box2.getCenter(center);
-        raw.position.sub(center);
-        finalGroup.add(raw);
-        attachArms(finalGroup);
-        gunModelCache.glock = finalGroup;
-        gunModelCache.smg = finalGroup.clone(true);
-        gunModelCache.rifle = finalGroup.clone(true);
-        setupGun(finalGroup, gltf.animations);
+        try {
+          const finalGroup = new THREE.Group();
+          const raw = gltf.scene; raw.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(raw);
+          const size = new THREE.Vector3(); box.getSize(size);
+          const maxLen = Math.max(size.x, size.y, size.z, 0.001);
+          raw.scale.setScalar(0.36 / maxLen);
+          raw.updateMatrixWorld(true);
+          const box2 = new THREE.Box3().setFromObject(raw);
+          const center = new THREE.Vector3(); box2.getCenter(center);
+          raw.position.sub(center);
+          finalGroup.add(raw);
+          attachArms(finalGroup);
+          gunModelCache.glock = finalGroup;
+          gunModelCache.smg = finalGroup.clone(true);
+          gunModelCache.rifle = finalGroup.clone(true);
+          setupGun(finalGroup, gltf.animations);
+        } catch (e) {}
       },
       undefined,
       () => {
@@ -464,12 +445,8 @@
       g.userData = { hp:100, maxHp:100, alive:true, respawn:0, barBg, barFill, torso, legL, legR, walkPhase:Math.random()*Math.PI*2, shootCooldown:1.5+Math.random()*2, hitFlash:0 };
       return g;
     }
-    function randomSpawn() {
-      return new THREE.Vector3((Math.random()-0.5)*100, 0, (Math.random()-0.5)*100);
-    }
-    function initEnemies() {
-      for (let i=0;i<ENEMY_COUNT;i++){ const e=createEnemy(); e.position.copy(randomSpawn()); scene.add(e); enemies.push(e); }
-    }
+    function randomSpawn() { return new THREE.Vector3((Math.random()-0.5)*100, 0, (Math.random()-0.5)*100); }
+    function initEnemies() { for (let i=0;i<ENEMY_COUNT;i++){ const e=createEnemy(); e.position.copy(randomSpawn()); scene.add(e); enemies.push(e); } }
 
     // ================= EFEKTLER =================
     const bloodParticles = [];
@@ -500,25 +477,16 @@
     const tabShop = $('tab-shop'), tabBag = $('tab-bag');
     const panelShop = $('panel-shop'), panelBag = $('panel-bag');
     const bagList = $('bag-list');
-
     function openPhone(){ phoneScreen.classList.remove('hidden'); refreshBag(); }
     function closePhone(){ phoneScreen.classList.add('hidden'); }
     phoneBtn.onclick = openPhone; phoneClose.onclick = closePhone;
     tabShop.onclick = () => { tabShop.classList.add('active'); tabBag.classList.remove('active'); panelShop.classList.remove('hidden'); panelBag.classList.add('hidden'); };
     tabBag.onclick = () => { tabBag.classList.add('active'); tabShop.classList.remove('active'); panelBag.classList.remove('hidden'); panelShop.classList.add('hidden'); refreshBag(); };
-    document.querySelectorAll('.shop-item').forEach(btn => {
-      btn.onclick = () => { selectGun(btn.dataset.gun); closePhone(); };
-    });
+    document.querySelectorAll('.shop-item').forEach(btn => { btn.onclick = () => { selectGun(btn.dataset.gun); closePhone(); }; });
     function refreshBag() {
       if (!bagList) return;
       const g = GUNS[currentGunKey];
-      bagList.innerHTML = `
-        <div><b>Aktif Silah:</b> ${g.name}</div>
-        <div><b>Mermi:</b> ${currentAmmo} / ${g.magSize}</div>
-        <div><b>Hasar:</b> ${g.damage}</div>
-        <div><b>Ateş Hızı:</b> ${(1/g.fireRate).toFixed(1)} / sn</div>
-        <div style="margin-top:8px;"><b>Silahlar:</b> Glock 19, SMG, Tüfek</div>
-      `;
+      bagList.innerHTML = `<div><b>Aktif Silah:</b> ${g.name}</div><div><b>Mermi:</b> ${currentAmmo} / ${g.magSize}</div><div><b>Hasar:</b> ${g.damage}</div><div><b>Ateş Hızı:</b> ${(1/g.fireRate).toFixed(1)} / sn</div><div style="margin-top:8px;"><b>Silahlar:</b> Glock 19, SMG, Tüfek</div>`;
     }
 
     // ================= DURUM =================
@@ -555,16 +523,14 @@
       el.addEventListener('click', fn);
       el.addEventListener('touchstart', (e) => { e.preventDefault(); fn(e); }, { passive:false });
     }
-    bind(startBtn, startGame);
+    bind($('start-btn'), startGame);
     bind($('pause-btn'), pauseGame);
     bind($('open-settings-btn'), () => { menuEl.classList.add('hidden'); settingsEl.classList.remove('hidden'); });
     bind($('back-from-settings'), () => { saveSettings(); settingsEl.classList.add('hidden'); menuEl.classList.remove('hidden'); });
     bind($('open-controls-btn'), () => { menuEl.classList.add('hidden'); controlsEl.classList.remove('hidden'); });
     bind($('back-from-controls'), () => { saveSettings(); controlsEl.classList.add('hidden'); menuEl.classList.remove('hidden'); applyButtonStyle(); });
 
-    const autoOn = $('auto-on'), autoOff = $('auto-off');
-    const gNorm = $('gun-rot-normal'), gFlip = $('gun-rot-flip');
-    const sOn = $('sound-on'), sOff = $('sound-off');
+    const autoOn = $('auto-on'), autoOff = $('auto-off'), gNorm = $('gun-rot-normal'), gFlip = $('gun-rot-flip'), sOn = $('sound-on'), sOff = $('sound-off');
     bind(autoOn, () => { settings.autoFire = true; syncUI(); });
     bind(autoOff, () => { settings.autoFire = false; syncUI(); });
     bind(gNorm, () => { settings.gunFlip = false; syncUI(); applyGunOrientation(); });
@@ -611,17 +577,13 @@
       e.preventDefault();
       for (const t of e.changedTouches) if (t.identifier === joyId) updateJoy(t.clientX, t.clientY);
     }, { passive:false });
-    function resetJoy(e) {
-      for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyVec.x = 0; joyVec.y = 0; joyStick.style.transform = 'translate(0,0)'; }
-    }
+    function resetJoy(e) { for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyVec.x = 0; joyVec.y = 0; joyStick.style.transform = 'translate(0,0)'; } }
     joyBase.addEventListener('touchend', resetJoy); joyBase.addEventListener('touchcancel', resetJoy);
 
     // ================= KAMERA =================
     const lookZone = $('look-zone');
     let lookId = null, lastLook = { x:0, y:0 };
-    lookZone.addEventListener('touchstart', (e) => {
-      const t = e.changedTouches[0]; lookId = t.identifier; lastLook.x = t.clientX; lastLook.y = t.clientY;
-    }, { passive:true });
+    lookZone.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; lookId = t.identifier; lastLook.x = t.clientX; lastLook.y = t.clientY; }, { passive:true });
     lookZone.addEventListener('touchmove', (e) => {
       e.preventDefault();
       for (const t of e.changedTouches) if (t.identifier === lookId) {
@@ -870,7 +832,6 @@
       renderer.render(scene, camera);
     }
 
-    // ================= BAŞLAT =================
     initEnemies();
     syncUI();
     applyButtonStyle();
