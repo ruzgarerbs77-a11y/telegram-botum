@@ -3,12 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Rio PvP 3D</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=999" />
+  <style>
+    #fatal-error {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      background: #0f172a; color: #f87171; padding: 20px;
+      font-family: monospace; font-size: 13px; white-space: pre-wrap; overflow: auto;
+    }
+  </style>
 </head>
 <body>
+
+  <div id="fatal-error"></div>
 
   <!-- GİRİŞ / MENÜ -->
   <div id="menu-screen" class="overlay">
@@ -148,6 +158,6 @@
       }
     }
   </script>
-  <script type="module" src="./game.js"></script>
+  <script type="module" src="./game.js?v=999"></script>
 </body>
 </html>
