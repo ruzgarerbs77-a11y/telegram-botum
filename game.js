@@ -53,7 +53,7 @@ scene.add(sun);
 // OYUNCU RIG
 // ============================================================
 const player = new THREE.Group();
-player.position.set(0, 0, 0); // Merkez plaj başlangıcı
+player.position.set(0, 0, 0);
 scene.add(player);
 
 const tpsRig = new THREE.Group();
@@ -78,7 +78,7 @@ muzzleFlash.position.set(0.24, -0.14, -0.72);
 fpsRig.add(muzzleFlash);
 
 // ============================================================
-// YÜKLEME SİSTEMİ (SAĞLAM)
+// YÜKLEME SİSTEMİ
 // ============================================================
 const loadingText = document.getElementById('loading-text');
 const loadingFill = document.getElementById('loading-fill');
@@ -128,7 +128,6 @@ manager.onLoad = () => {
   finishLoading();
 };
 
-// 10 saniye içinde bitmezse yine de başlatmayı aç (takılı kalmasın)
 setTimeout(() => {
   if (!gameReady) {
     console.warn('Yükleme zaman aşımına uğradı, oyun yine de açılıyor.');
@@ -139,7 +138,91 @@ setTimeout(() => {
 const loader = new GLTFLoader(manager);
 
 // ============================================================
-// ŞEHİR + ZEMİN HİZALAMA
+// ÇARPIŞMA SİSTEMİ (ŞEHİR)
+// ============================================================
+const cityColliders = []; // { box: THREE.Box3, center: THREE.Vector3, radius: number }
+let cityRef = null;
+
+function buildCityColliders(city) {
+  cityColliders.length = 0;
+  city.updateMatrixWorld(true);
+
+  city.traverse((child) => {
+    if (!child.isMesh || !child.geometry) return;
+
+    const box = new THREE.Box3().setFromObject(child);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+
+    // Zemin / arazi / gökyüzü filtresi
+    if (size.y < 1.2) return;                       // çok alçak = zemin
+    if (size.y > 80) return;                        // çok yüksek = dağ
+    if (Math.max(size.x, size.z) > 60) return;      // çok geniş = arazi
+    if (Math.max(size.x, size.z) < 0.3) return;     // çok küçük = dekor
+
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    const radius = Math.hypot(size.x, size.z) * 0.5 + 1;
+
+    cityColliders.push({ box, center, radius });
+  });
+
+  console.log(`[Collision] ${cityColliders.length} bina çarpışma kutusu oluşturuldu.`);
+}
+
+function checkCollision(pos) {
+  const playerRadius = 0.45;
+  const playerBottom = pos.y;
+  const playerTop = pos.y + 1.7;
+
+  for (let i = 0; i < cityColliders.length; i++) {
+    const c = cityColliders[i];
+
+    // Hızlı yükseklik reddi
+    if (c.box.max.y < playerBottom + 0.15) continue;
+    if (c.box.min.y > playerTop) continue;
+
+    // Hızlı XZ reddi
+    if (pos.x + playerRadius < c.box.min.x) continue;
+    if (pos.x - playerRadius > c.box.max.x) continue;
+    if (pos.z + playerRadius < c.box.min.z) continue;
+    if (pos.z - playerRadius > c.box.max.z) continue;
+
+    return true;
+  }
+  return false;
+}
+
+function isPointInBuilding(x, y, z) {
+  for (let i = 0; i < cityColliders.length; i++) {
+    const b = cityColliders[i].box;
+    if (x > b.min.x && x < b.max.x &&
+        y > b.min.y && y < b.max.y &&
+        z > b.min.z && z < b.max.z) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function findClearSpawn() {
+  if (!checkCollision({ x: 0, y: 0, z: 0 })) return;
+
+  for (let radius = 2; radius < 60; radius += 2) {
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+      const x = Math.cos(a) * radius;
+      const z = Math.sin(a) * radius;
+      if (!checkCollision({ x, y: 0, z })) {
+        player.position.set(x, 0, z);
+        console.log(`[Spawn] Güvenli nokta bulundu: (${x.toFixed(1)}, 0, ${z.toFixed(1)})`);
+        return;
+      }
+    }
+  }
+}
+
+// ============================================================
+// ŞEHİR YÜKLEME
 // ============================================================
 let cityReady = false;
 
@@ -169,20 +252,34 @@ loader.load(
     scene.add(city);
     city.updateMatrixWorld(true);
 
-    // Başlangıç noktasından aşağı ışın atıp zemini y=0'a getir
+    // Zemin hizalama — ışın atıp zemini y=0'a getir
     const rayOrigin = new THREE.Vector3(player.position.x, 500, player.position.z);
     const rayDir = new THREE.Vector3(0, -1, 0);
     const ray = new THREE.Raycaster(rayOrigin, rayDir, 0, 1000);
     const hits = ray.intersectObject(city, true);
 
     if (hits.length > 0) {
-      city.position.y -= hits[0].point.y;
+      const hitY = hits[0].point.y;
+      const groundY = scaledBox.min.y;
+
+      // Işın bir binanın çatısına mı çarptı? (zeminin çok üstündeyse)
+      if (Math.abs(hitY - groundY) < 8) {
+        city.position.y -= hitY;
+      } else {
+        city.position.y -= groundY;
+      }
     } else {
-      city.position.y -= scaledBox.min.y + 1.35;
+      city.position.y -= scaledBox.min.y;
     }
 
     city.updateMatrixWorld(true);
     player.position.y = 0;
+
+    // Çarpışma kutularını oluştur (tüm transformlar bittikten sonra)
+    buildCityColliders(city);
+    findClearSpawn();
+
+    cityRef = city;
     cityReady = true;
   },
   undefined,
@@ -261,8 +358,6 @@ function setCharState(state) {
 let fpsGunPivot = null;
 let fpsGunModel = null;
 let tpsGunPivot = null;
-let gunMixer = null;
-let gunAction = null;
 
 function createLimb(start, end, r1, r2, mat) {
   const dir = new THREE.Vector3().subVectors(end, start);
@@ -373,6 +468,7 @@ function attachProceduralArms(gunGroup) {
 loader.load(
   './gun.glb',
   (gltf) => {
+    // FPS silah
     fpsGunPivot = new THREE.Group();
     fpsGunModel = buildNormalizedGun(gltf.scene);
     attachProceduralArms(fpsGunModel);
@@ -380,13 +476,7 @@ loader.load(
     fpsGunPivot.position.set(0.23, -0.21, -0.48);
     fpsRig.add(fpsGunPivot);
 
-    if (gltf.animations && gltf.animations.length > 0) {
-      gunMixer = new THREE.AnimationMixer(fpsGunModel);
-      gunAction = gunMixer.clipAction(gltf.animations[0]);
-      gunAction.setLoop(THREE.LoopOnce);
-      gunAction.clampWhenFinished = false;
-    }
-
+    // TPS silah
     tpsGunPivot = new THREE.Group();
     const tpsGun = buildNormalizedGun(gltf.scene);
     tpsGunPivot.add(tpsGun);
@@ -402,8 +492,9 @@ loader.load(
 );
 
 function applyGunOrientation() {
-  if (!fpsGunPivot) return;
-  fpsGunPivot.rotation.y = settings.gunFlip ? Math.PI : 0;
+  if (!fpsGunModel || !fpsGunPivot) return;
+  // Flip'i modelin kendisine uygula, pivot'a değil (recoil ile çakışmasın)
+  fpsGunModel.rotation.y = settings.gunFlip ? Math.PI : 0;
   fpsGunPivot.position.x = settings.gunFlip ? -0.23 : 0.23;
 }
 
@@ -413,10 +504,12 @@ function applyGunOrientation() {
 const targets = [];
 const TARGET_COUNT = 12;
 let score = 0;
+let combo = 0;
+let comboTimer = 0;
 
 const coreGeo = new THREE.OctahedronGeometry(0.55, 0);
 const ringGeo = new THREE.TorusGeometry(0.75, 0.08, 6, 14);
-const coreMat = new THREE.MeshStandardMaterial({
+const coreMatBase = new THREE.MeshStandardMaterial({
   color: 0xf97316,
   emissive: 0xea580c,
   emissiveIntensity: 1.2,
@@ -436,7 +529,9 @@ const ringMat = new THREE.MeshStandardMaterial({
 function createTargetMesh() {
   const group = new THREE.Group();
 
-  const core = new THREE.Mesh(coreGeo, coreMat.clone());
+  // Her hedefin kendi materyali (paylaşım hatasını önler)
+  const coreMaterial = coreMatBase.clone();
+  const core = new THREE.Mesh(coreGeo, coreMaterial);
   group.add(core);
 
   const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -459,6 +554,7 @@ function createTargetMesh() {
 
   group.userData = {
     core, ring, barFill, barBg,
+    coreMaterial,   // <-- hedefe özel orijinal materyal
     hp: 3, maxHp: 3,
     alive: true,
     respawnTimer: 0,
@@ -471,20 +567,31 @@ function createTargetMesh() {
 }
 
 function randomTargetSpawnPosition() {
-  const angle = (Math.random() - 0.5) * Math.PI * 1.3;
-  const dist = 16 + Math.random() * 34;
-  const fx = -Math.sin(yaw);
-  const fz = -Math.cos(yaw);
-  const rx = Math.cos(yaw);
-  const rz = -Math.sin(yaw);
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const angle = (Math.random() - 0.5) * Math.PI * 1.3;
+    const dist = 16 + Math.random() * 34;
+    const fx = -Math.sin(yaw);
+    const fz = -Math.cos(yaw);
+    const rx = Math.cos(yaw);
+    const rz = -Math.sin(yaw);
 
-  const x = player.position.x + fx * dist + rx * Math.sin(angle) * 14;
-  const z = player.position.z + fz * dist + rz * Math.sin(angle) * 14;
+    const x = player.position.x + fx * dist + rx * Math.sin(angle) * 14;
+    const z = player.position.z + fz * dist + rz * Math.sin(angle) * 14;
+    const y = 2.2 + Math.random() * 3.2;
 
+    const px = THREE.MathUtils.clamp(x, -95, 95);
+    const pz = THREE.MathUtils.clamp(z, -85, 95);
+
+    // Bina içine spawn etme
+    if (!isPointInBuilding(px, y, pz)) {
+      return { x: px, y, z: pz };
+    }
+  }
+  // Fallback: oyuncunun önü
   return {
-    x: THREE.MathUtils.clamp(x, -95, 95),
-    y: 2.2 + Math.random() * 3.2,
-    z: THREE.MathUtils.clamp(z, -85, 95)
+    x: player.position.x - Math.sin(yaw) * 20,
+    y: 3,
+    z: player.position.z - Math.cos(yaw) * 20
   };
 }
 
@@ -511,6 +618,14 @@ const tracerMatBase = new THREE.MeshBasicMaterial({
 
 const particles = [];
 const particleGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09);
+const particleMatCache = {};
+
+function getParticleMat(colorHex) {
+  if (!particleMatCache[colorHex]) {
+    particleMatCache[colorHex] = new THREE.MeshBasicMaterial({ color: colorHex });
+  }
+  return particleMatCache[colorHex];
+}
 
 function spawnTracer(startVec, endVec) {
   const dist = startVec.distanceTo(endVec);
@@ -527,7 +642,7 @@ function spawnTracer(startVec, endVec) {
 }
 
 function spawnParticles(pos, colorHex, count = 8, speed = 4) {
-  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+  const mat = getParticleMat(colorHex);
   for (let i = 0; i < count; i++) {
     const p = new THREE.Mesh(particleGeo, mat);
     p.position.copy(pos);
@@ -548,19 +663,64 @@ function spawnParticles(pos, colorHex, count = 8, speed = 4) {
 }
 
 // ============================================================
-// SES
+// SES — glockses.mp3 + sentez fallback
 // ============================================================
 let audioCtx = null;
+let glockSoundBuffer = null;
+let soundLoading = false;
 
 function initAudio() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
   }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
 }
 
+async function loadGlockSound() {
+  if (!audioCtx || glockSoundBuffer || soundLoading) return;
+  soundLoading = true;
+  try {
+    const response = await fetch('./glockses.mp3');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const arrayBuffer = await response.arrayBuffer();
+    glockSoundBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+    console.log('[Ses] glockses.mp3 yüklendi.');
+  } catch (e) {
+    console.warn('[Ses] glockses.mp3 yüklenemedi, sentez kullanılacak:', e);
+  } finally {
+    soundLoading = false;
+  }
+}
+
+// Mobilde ilk dokunuşta audio context'i aç
+document.addEventListener('touchstart', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}, { passive: true });
+
 function playGunshotSound() {
+  if (!settings.sound || !audioCtx) return;
+
+  if (glockSoundBuffer) {
+    const source = audioCtx.createBufferSource();
+    source.buffer = glockSoundBuffer;
+    // Hafif pitch varyasyonu — her atış biraz farklı duyulsun
+    source.playbackRate.value = 0.96 + Math.random() * 0.08;
+
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0.55;
+
+    source.connect(gain);
+    gain.connect(audioCtx.destination);
+    source.start();
+  } else {
+    playSynthGunshot();
+  }
+}
+
+function playSynthGunshot() {
   if (!settings.sound || !audioCtx) return;
   const now = audioCtx.currentTime;
 
@@ -648,6 +808,7 @@ let pitch = -0.05;
 
 let velY = 0;
 let onGround = true;
+let wasOnGround = true;
 const GRAVITY = -24;
 const JUMP_SPEED = 8.6;
 
@@ -657,12 +818,12 @@ let isRunning = false;
 let isFiring = false;
 let fireCooldown = 0;
 
-// Geri tepme & kamera sarsıntısı
-let recoilZ = 0;
-let recoilPitch = 0;
-let recoilRoll = 0;
-let camShake = 0;
-let tpsKick = 0;
+// ---- GERİ TEPME SİSTEMİ (her atışta garantili) ----
+let recoilKick = 0;        // silah geri kayma (0..1.3)
+let recoilPitchKick = 0;   // kamera yukarı bakma (rad)
+let cameraShake = 0;       // rastgele roll shake
+let gunSwayX = 0;
+let gunSwayY = 0;
 let bobTimer = 0;
 
 const tmpForward = new THREE.Vector3();
@@ -685,6 +846,24 @@ const modeToggleHud = document.getElementById('mode-toggle-hud');
 const crosshairEl = document.getElementById('crosshair');
 const hitmarkerEl = document.getElementById('hitmarker');
 const toastContainer = document.getElementById('toast-container');
+
+// Combo pill'i JS ile oluştur (HTML değişikliği gerekmez)
+const comboPill = document.createElement('div');
+comboPill.id = 'combo-pill';
+comboPill.className = 'hud-pill';
+comboPill.style.cssText = 'display:none;border-color:rgba(244,114,182,0.5);color:#f472b6;background:rgba(244,114,182,0.12);';
+const hudLeft = document.querySelector('.hud-left');
+if (hudLeft) hudLeft.appendChild(comboPill);
+
+function updateComboUI() {
+  if (!comboPill) return;
+  if (combo >= 2) {
+    comboPill.style.display = '';
+    comboPill.textContent = `COMBO x${combo}`;
+  } else {
+    comboPill.style.display = 'none';
+  }
+}
 
 function applyCameraMode() {
   const isFps = settings.mode === 'fps';
@@ -720,6 +899,7 @@ function showToast(text) {
 
 startBtn.onclick = () => {
   initAudio();
+  loadGlockSound(); // async — beklemeden başlar
   menuEl.classList.add('hidden');
   hudEl.classList.remove('hidden');
   touchEl.classList.remove('hidden');
@@ -1005,19 +1185,17 @@ addEventListener('resize', () => {
 });
 
 // ============================================================
-// ATEŞ (GERİ TEPMELİ)
+// ATEŞ — her atışta güçlü geri tepme
 // ============================================================
 function fireGun() {
   if (!isPlaying || fireCooldown > 0) return;
 
   fireCooldown = 0.13;
 
-  // Geri tepme değerleri
-  recoilZ = 0.13;
-  recoilPitch = 0.035;
-  recoilRoll = (Math.random() - 0.5) * 0.03;
-  camShake = 0.015;
-  tpsKick = 0.07;
+  // ---- GERİ TEPME İMPULSU (her atışta!) ----
+  recoilKick = Math.min(1.3, recoilKick + 1.0);
+  recoilPitchKick = Math.min(0.14, recoilPitchKick + 0.075);
+  cameraShake = Math.min(0.05, cameraShake + 0.035);
 
   crosshairEl.classList.add('firing');
   setTimeout(() => crosshairEl.classList.remove('firing'), 80);
@@ -1025,11 +1203,6 @@ function fireGun() {
   muzzleLight.intensity = 6;
   flashMat.opacity = 1;
   muzzleFlash.rotation.z = Math.random() * Math.PI;
-
-  if (gunAction) {
-    gunAction.reset();
-    gunAction.play();
-  }
 
   playGunshotSound();
 
@@ -1101,13 +1274,24 @@ function destroyTarget(target) {
   u.barFill.visible = false;
   u.respawnTimer = 3.2;
 
-  score += 100;
+  // Combo güncelle
+  combo++;
+  comboTimer = 3.5;
+  updateComboUI();
+
+  const points = 100 + Math.min(combo - 1, 10) * 20;
+  score += points;
   scorePill.textContent = `SKOR: ${score}`;
 
   spawnParticles(target.position, 0xf97316, 14, 6);
   spawnParticles(target.position, 0xfef08a, 10, 4.5);
   playExplosionSound();
-  showToast('HEDEF İMHA EDİLDİ! +100');
+
+  if (combo >= 2) {
+    showToast(`HEDEF İMHA! +${points}  (COMBO x${combo})`);
+  } else {
+    showToast(`HEDEF İMHA EDİLDİ! +${points}`);
+  }
 }
 
 // ============================================================
@@ -1138,7 +1322,7 @@ function updateTargets(dt) {
         u.barFill.scale.x = 1;
         u.barFill.position.x = 0;
         u.barFill.material.color.setHex(0x22c55e);
-        u.core.material = coreMat;
+        u.core.material = u.coreMaterial; // hedefe özel orijinal materyal
       }
       continue;
     }
@@ -1149,7 +1333,7 @@ function updateTargets(dt) {
 
     if (u.hitFlash > 0) {
       u.hitFlash -= dt;
-      if (u.hitFlash <= 0) u.core.material = coreMat;
+      if (u.hitFlash <= 0) u.core.material = u.coreMaterial;
     }
 
     u.barBg.lookAt(camera.position);
@@ -1185,6 +1369,66 @@ function updateEffects(dt) {
   }
 }
 
+// ---- Çarpışmalı hareket (sliding collision) ----
+function moveWithCollision(dx, dz) {
+  if (cityColliders.length === 0) {
+    player.position.x += dx;
+    player.position.z += dz;
+    return;
+  }
+
+  const nextPos = { x: player.position.x + dx, y: player.position.y, z: player.position.z + dz };
+  if (!checkCollision(nextPos)) {
+    player.position.x = nextPos.x;
+    player.position.z = nextPos.z;
+    return;
+  }
+
+  // X ekseni boyunca kay
+  const tryX = { x: player.position.x + dx, y: player.position.y, z: player.position.z };
+  if (!checkCollision(tryX)) {
+    player.position.x = tryX.x;
+  }
+
+  // Z ekseni boyunca kay
+  const tryZ = { x: player.position.x, y: player.position.y, z: player.position.z + dz };
+  if (!checkCollision(tryZ)) {
+    player.position.z = tryZ.z;
+  }
+}
+
+// ---- TPS kamera duvar kesme önleme ----
+const tpsHeadPos = new THREE.Vector3();
+const tpsCamDir = new THREE.Vector3();
+const tpsRay = new THREE.Ray();
+const tpsHitPoint = new THREE.Vector3();
+
+function clampTpsCameraAgainstWalls() {
+  if (cityColliders.length === 0) return;
+
+  tpsHeadPos.set(player.position.x, player.position.y + 1.45, player.position.z);
+  tpsCamDir.copy(camera.position).sub(tpsHeadPos);
+  const maxDist = tpsCamDir.length();
+  if (maxDist < 0.01) return;
+
+  tpsCamDir.normalize();
+  tpsRay.set(tpsHeadPos, tpsCamDir);
+
+  let closest = maxDist;
+  for (let i = 0; i < cityColliders.length; i++) {
+    const hit = tpsRay.intersectBox(cityColliders[i].box, tpsHitPoint);
+    if (hit) {
+      const d = tpsHeadPos.distanceTo(hit);
+      if (d < closest) closest = d;
+    }
+  }
+
+  if (closest < maxDist) {
+    const safeDist = Math.max(0.6, closest - 0.35);
+    camera.position.copy(tpsHeadPos).addScaledVector(tpsCamDir, safeDist);
+  }
+}
+
 function animate() {
   requestAnimationFrame(animate);
 
@@ -1198,8 +1442,7 @@ function animate() {
     fpsTimer = 0;
   }
 
-  if (gunMixer) gunMixer.update(dt);
-
+  // Karakter animasyonları
   const activeMixer = charMixers[currentAnimState];
   if (activeMixer) activeMixer.update(dt);
 
@@ -1228,8 +1471,11 @@ function animate() {
     tmpMove.set(0, 0, 0);
     tmpMove.addScaledVector(tmpForward, -moveZ * speed);
     tmpMove.addScaledVector(tmpRight, moveX * speed);
-    player.position.add(tmpMove);
 
+    // Çarpışmalı hareket
+    moveWithCollision(tmpMove.x, tmpMove.z);
+
+    // Harita dışına çıkmayı engelle
     const maxRadius = 135;
     const distFromCenter = Math.hypot(player.position.x, player.position.z);
     if (distFromCenter > maxRadius) {
@@ -1240,6 +1486,7 @@ function animate() {
 
     player.rotation.y = yaw;
 
+    // Zıplama / yerçekimi
     velY += GRAVITY * dt;
     player.position.y += velY * dt;
 
@@ -1247,7 +1494,16 @@ function animate() {
     if (player.position.y <= groundY) {
       player.position.y = groundY;
       velY = 0;
+      if (!onGround) {
+        // Yeni yere indi — toz efekti
+        spawnParticles(
+          new THREE.Vector3(player.position.x, player.position.y + 0.1, player.position.z),
+          0xcbd5e1, 6, 2
+        );
+      }
       onGround = true;
+    } else {
+      onGround = false;
     }
 
     if (!onGround) setCharState('jump');
@@ -1255,13 +1511,21 @@ function animate() {
     else if (moving) setCharState('walk');
     else setCharState('idle');
 
-    // Geri tepme sönümü
-    recoilZ = THREE.MathUtils.lerp(recoilZ, 0, Math.min(1, dt * 16));
-    recoilPitch = THREE.MathUtils.lerp(recoilPitch, 0, Math.min(1, dt * 12));
-    recoilRoll = THREE.MathUtils.lerp(recoilRoll, 0, Math.min(1, dt * 12));
-    camShake = THREE.MathUtils.lerp(camShake, 0, Math.min(1, dt * 22));
-    tpsKick = THREE.MathUtils.lerp(tpsKick, 0, Math.min(1, dt * 14));
+    // ---- GERİ TEPME SÖNÜMÜ ----
+    recoilKick = Math.max(0, recoilKick - dt * 7);
+    recoilPitchKick = Math.max(0, recoilPitchKick - dt * 5.5);
+    cameraShake = Math.max(0, cameraShake - dt * 0.35);
 
+    // Combo zamanlayıcı
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) {
+        combo = 0;
+        updateComboUI();
+      }
+    }
+
+    // ---- KAMERA ----
     if (settings.mode === 'fps') {
       bobTimer += dt * (moving ? (isRunning ? 14 : 9) : 2.5);
       const bobY = moving ? Math.sin(bobTimer) * 0.035 : 0;
@@ -1269,8 +1533,8 @@ function animate() {
       camera.position.set(player.position.x, player.position.y + 1.62 + bobY, player.position.z);
       camera.rotation.order = 'YXZ';
       camera.rotation.y = yaw;
-      camera.rotation.x = pitch + recoilPitch;
-      camera.rotation.z = recoilRoll + (Math.random() - 0.5) * camShake;
+      camera.rotation.x = THREE.MathUtils.clamp(pitch + recoilPitchKick, -1.2, 1.2);
+      camera.rotation.z = (Math.random() - 0.5) * cameraShake;
 
       const targetFov = isRunning && moving ? 74 : 68;
       camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
@@ -1278,39 +1542,57 @@ function animate() {
     } else {
       const camDist = 4.9;
       const camHeight = 2.15 + Math.sin(pitch) * 2.2;
+
+      const camTarget = new THREE.Vector3(
+        player.position.x,
+        player.position.y + 1.45,
+        player.position.z
+      );
+
       tmpCamOffset.set(0.65, camHeight, camDist);
       tmpCamOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
 
       camera.position.copy(player.position).add(tmpCamOffset);
       camera.position.y = Math.max(0.45, camera.position.y);
 
-      camera.lookAt(player.position.x, player.position.y + 1.45, player.position.z);
-      camera.rotation.z = recoilRoll * 0.6;
+      camera.lookAt(camTarget);
+      // Duvar kesme önleme
+      clampTpsCameraAgainstWalls();
+      // Recoil roll
+      camera.rotateZ((Math.random() - 0.5) * cameraShake);
     }
 
+    // Ateş
     if (fireCooldown > 0) fireCooldown -= dt;
     if (isFiring && settings.autoFire) fireGun();
 
+    // Muzzle flash sönümü
     muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 55);
     flashMat.opacity = Math.max(0, flashMat.opacity - dt * 14);
 
+    // ---- FPS SİLAH POZİSYONU (her atışta geri tepme) ----
     if (fpsGunPivot) {
       const swayX = moving ? Math.cos(bobTimer * 0.5) * 0.01 : 0;
       const swayY = moving ? Math.sin(bobTimer) * 0.012 : Math.sin(performance.now() * 0.002) * 0.004;
       const baseX = settings.gunFlip ? -0.23 : 0.23;
 
-      // Silah geriye kayar (+Z) ve namlu yukarı kalkar (+rotation.x)
+      // Geri tepme: +Z (kameraya doğru), +Y (hafif yukarı), +rot.x (namlu yukarı)
       fpsGunPivot.position.set(
         baseX + swayX,
-        -0.21 + swayY + recoilZ * 0.12,
-        -0.48 + recoilZ
+        -0.21 + swayY + recoilKick * 0.045,
+        -0.48 + recoilKick * 0.18
       );
-      fpsGunPivot.rotation.x = recoilZ * 1.8;
+      fpsGunPivot.rotation.x = recoilKick * 0.38;
     }
 
+    // ---- TPS SİLAH POZİSYONU ----
     if (tpsGunPivot) {
-      tpsGunPivot.position.set(0.34, 1.06 + tpsKick * 0.15, -0.22 + tpsKick);
-      tpsGunPivot.rotation.x = tpsKick * 1.6;
+      tpsGunPivot.position.set(
+        0.34,
+        1.06 + recoilKick * 0.035,
+        -0.22 + recoilKick * 0.12
+      );
+      tpsGunPivot.rotation.x = recoilKick * 0.28;
     }
 
     updateTargets(dt);
@@ -1320,6 +1602,9 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+// ============================================================
+// BAŞLAT
+// ============================================================
 initTargets();
 syncSettingsUI();
 applyCameraMode();
