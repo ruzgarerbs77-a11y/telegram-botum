@@ -16,7 +16,7 @@
         if (btn) btn.disabled = false;
       }
       window.addEventListener('error', function (e) {
-        showErr(e.message || 'Dosya yüklenemedi (game.js/style.css kontrol et)');
+        showErr(e.message || 'Dosya yüklenemedi (game.js / style.css kontrol et)');
       });
       window.addEventListener('unhandledrejection', function (e) {
         var m = e && e.reason && e.reason.message ? e.reason.message : 'Bilinmeyen hata';
@@ -36,7 +36,7 @@
 
       <div class="loading-box">
         <div class="loading-bar"><div id="loading-fill"></div></div>
-        <div id="loading-text">Modeller yükleniyor... (0/5)</div>
+        <div id="loading-text">Modeller yükleniyor... (0/4)</div>
       </div>
 
       <button id="start-btn" class="btn btn-primary" disabled>OYUNA BAŞLA</button>
@@ -87,7 +87,7 @@
         </div>
       </div>
 
-      <button id="back-from-settings" class="btn btn-primary">KAYDET & DÖN</button>
+      <button id="back-from-settings" class="btn btn-primary">KAYDET &amp; DÖN</button>
     </div>
   </div>
 
@@ -108,7 +108,7 @@
 
       <button id="open-pos-editor" class="btn btn-secondary">POZİSYONLARI DÜZENLE</button>
       <button id="reset-pos-btn" class="btn btn-secondary">POZİSYONLARI SIFIRLA</button>
-      <button id="back-from-controls" class="btn btn-primary">KAYDET & DÖN</button>
+      <button id="back-from-controls" class="btn btn-primary">KAYDET &amp; DÖN</button>
     </div>
   </div>
 
@@ -128,7 +128,7 @@
 
       <div class="hud-center">
         <div class="hud-pill" id="ammo-pill">MERMİ: ∞</div>
-        <div class="hud-pill hidden" id="speed-pill">HIZ: 0 km/s</div>
+        <div class="hud-pill hidden" id="speed-pill">HIZ: 0 km/h</div>
       </div>
 
       <div class="hud-right">
