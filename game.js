@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS = {
   }
 };
 
-const SETTINGS_KEY = 're_highway_settings_v2';
+const SETTINGS_KEY = 're_highway_settings_v4';
 
 function loadSettings() {
   const d = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -59,8 +59,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.6));
-const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
+scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.7));
+const sun = new THREE.DirectionalLight(0xfffbeb, 1.9);
 sun.position.set(80, 140, 60);
 scene.add(sun);
 
@@ -112,7 +112,7 @@ function safeLoadGLTF(url, label, onSuccess) {
       catch (e) { console.warn(label, e); markModelSettled(label, false); }
     },
     undefined,
-    (err) => { clearTimeout(timer); console.warn(label, err); markModelSettled(label, false); }
+    (err) => { console.warn(label, err); markModelSettled(label, false); }
   );
 }
 
@@ -122,7 +122,7 @@ function safeLoadGLTF(url, label, onSuccess) {
 const highwayGroup = new THREE.Group();
 scene.add(highwayGroup);
 
-const CHUNK_COUNT = 3;
+const CHUNK_COUNT = 4;
 let chunkLength = 90;
 let roadHalfWidth = 10;
 const roadSurfaceY = 0;
@@ -147,14 +147,6 @@ function createFallbackChunk(index) {
   grassR.position.x = roadHalfWidth + 4;
   g.add(grassL, grassR);
 
-  for (let z = -chunkLength / 2 + 8; z < chunkLength / 2; z += 18) {
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.16, 6, 6),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 })
-    );
-    pole.position.set(-(roadHalfWidth + 0.8), 3, z);
-    g.add(pole);
-  }
   g.position.z = -index * chunkLength;
   return g;
 }
@@ -174,7 +166,7 @@ function buildHighwayChunks() {
 function updateHighwayChunks() {
   if (!roadChunks.length) return;
   const anchorZ = carMounted ? car.pos.z : player.position.z;
-  const recycleThreshold = anchorZ + chunkLength * 0.8;
+  const recycleThreshold = anchorZ + chunkLength * 0.9;
 
   let minZ = Infinity;
   for (const c of roadChunks) if (c.position.z < minZ) minZ = c.position.z;
@@ -221,7 +213,7 @@ safeLoadGLTF('./hight.glb', 'hight.glb', (gltf) => {
   const wrapper = new THREE.Group();
   wrapper.add(orient);
 
-  chunkLength = Math.max(40, sSize.z);
+  chunkLength = Math.max(40, sSize.z - 0.15);
   roadHalfWidth = Math.max(5.5, Math.min(28, sSize.x * 0.45));
   hightTemplate = wrapper;
 
@@ -232,7 +224,7 @@ safeLoadGLTF('./hight.glb', 'hight.glb', (gltf) => {
 });
 
 /* ============================================================
-   OYUNCU, SİLAH (KARŞIYA BAKAN) & fps1.glb
+   OYUNCU, SİLAH (İLERİ BAKAN) & fps1.glb
    ============================================================ */
 const player = new THREE.Group();
 player.position.set(0, 0, 0);
@@ -253,17 +245,7 @@ fpsRig.add(muzzleFlash);
 let fpsGunPivot = null;
 let fpsGunModel = null;
 let fpsArmsNode = null;
-let procArmsGroup = null;
 let hasGun = true;
-
-function createLimb(start, end, r1, r2, mat) {
-  const dir = new THREE.Vector3().subVectors(end, start);
-  const len = Math.max(0.01, dir.length());
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, len, 6), mat);
-  mesh.position.copy(start).addScaledVector(dir, 0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-  return mesh;
-}
 
 function buildNormalizedGun(gltfScene) {
   const finalGroup = new THREE.Group();
@@ -283,26 +265,8 @@ function buildNormalizedGun(gltfScene) {
   box2.getCenter(c2);
   orient.position.sub(c2);
 
-  // Namlu karşıya (-Z) baksın
   orient.rotation.y = Math.PI;
   return finalGroup;
-}
-
-function buildProceduralArms(gunGroup) {
-  const group = new THREE.Group();
-  const gloveMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-  const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
-
-  const rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, 0.09), gloveMat);
-  rightHand.position.set(0.02, -0.08, 0.1);
-  group.add(rightHand, createLimb(new THREE.Vector3(0.03, -0.09, 0.13), new THREE.Vector3(0.14, -0.28, 0.38), 0.035, 0.05, sleeveMat));
-
-  const leftHand = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.075, 0.08), gloveMat);
-  leftHand.position.set(-0.025, -0.07, -0.05);
-  group.add(leftHand, createLimb(new THREE.Vector3(-0.03, -0.08, -0.02), new THREE.Vector3(-0.14, -0.26, 0.18), 0.033, 0.048, sleeveMat));
-
-  gunGroup.add(group);
-  return group;
 }
 
 safeLoadGLTF('./gun.glb', 'gun.glb', (gltf) => {
@@ -311,9 +275,6 @@ safeLoadGLTF('./gun.glb', 'gun.glb', (gltf) => {
   fpsGunPivot.add(fpsGunModel);
   fpsGunPivot.position.set(0.24, -0.22, -0.5);
   fpsRig.add(fpsGunPivot);
-
-  procArmsGroup = buildProceduralArms(fpsGunModel);
-  procArmsGroup.visible = !fpsArmsNode;
   applyGunOrientation();
 });
 
@@ -343,7 +304,6 @@ safeLoadGLTF('./fps1.glb', 'fps1.glb', (gltf) => {
 
   fpsRig.add(holder);
   fpsArmsNode = holder;
-  if (procArmsGroup) procArmsGroup.visible = false;
 });
 
 function applyGunOrientation() {
@@ -493,29 +453,22 @@ function spawnParticles(pos, hex, count = 8, speed = 4) {
   }
 }
 
-let audioCtx = null, glockBuffer = null;
+let audioCtx = null, glockBuffer = null, glockLoadStarted = false;
 function initAudio() {
   if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 }
 async function loadGlockSound() {
-  if (!audioCtx || glockBuffer) return;
-  try { const r = await fetch('./glockses.mp3'); if (r.ok) glockBuffer = await audioCtx.decodeAudioData(await r.arrayBuffer()); } catch {}
+  if (!audioCtx || glockLoadStarted) return;
+  glockLoadStarted = true;
+  try {
+    const r = await fetch('./glockses.mp3');
+    if (r.ok) glockBuffer = await audioCtx.decodeAudioData(await r.arrayBuffer());
+  } catch { glockBuffer = null; }
 }
 
-function playGunshotSound() {
-  if (!settings.sound || !audioCtx) return;
-  if (glockBuffer) {
-    const s = audioCtx.createBufferSource();
-    s.buffer = glockBuffer;
-    s.playbackRate.value = 0.96 + Math.random() * 0.08;
-    const g = audioCtx.createGain();
-    g.gain.value = 0.6;
-    s.connect(g).connect(audioCtx.destination);
-    s.start(0);
-    return;
-  }
-
+function playSynthGunshot() {
+  if (!audioCtx) return;
   const now = audioCtx.currentTime;
   const bs = Math.floor(audioCtx.sampleRate * 0.12);
   const buf = audioCtx.createBuffer(1, bs, audioCtx.sampleRate);
@@ -527,24 +480,43 @@ function playGunshotSound() {
 
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(1800, now);
+  filter.frequency.setValueAtTime(1850, now);
   filter.frequency.exponentialRampToValueAtTime(300, now + 0.1);
 
   const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.35, now);
+  gain.gain.setValueAtTime(0.38, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
   noise.connect(filter).connect(gain).connect(audioCtx.destination);
   noise.start(now);
 
   const osc = audioCtx.createOscillator(), og = audioCtx.createGain();
   osc.type = 'triangle';
-  osc.frequency.setValueAtTime(160, now);
+  osc.frequency.setValueAtTime(165, now);
   osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
-  og.gain.setValueAtTime(0.3, now);
+  og.gain.setValueAtTime(0.32, now);
   og.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
   osc.connect(og).connect(audioCtx.destination);
   osc.start(now);
   osc.stop(now + 0.1);
+}
+
+function playGunshotSound() {
+  if (!settings.sound) return;
+  initAudio();
+  if (!audioCtx) return;
+  if (glockBuffer) {
+    try {
+      const s = audioCtx.createBufferSource();
+      s.buffer = glockBuffer;
+      s.playbackRate.value = 0.96 + Math.random() * 0.08;
+      const g = audioCtx.createGain();
+      g.gain.value = 0.65;
+      s.connect(g).connect(audioCtx.destination);
+      s.start(0);
+      return;
+    } catch {}
+  }
+  playSynthGunshot();
 }
 
 function playStepSound(running) {
