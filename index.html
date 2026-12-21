@@ -13,23 +13,13 @@
   <!-- GİRİŞ / MENÜ -->
   <div id="menu-screen" class="overlay">
     <div class="card">
-      <div class="badge">PVP • ONLINE</div>
+      <div class="badge">PVP • 3D</div>
       <h1>RIO PVP</h1>
-      <p class="subtitle">Şehir • Telefon • Silah • Motor • Online</p>
+      <p class="subtitle">Şehir • Telefon • Silah • Motor</p>
 
       <div class="setting-row">
         <label>Oyuncu Adı</label>
         <input id="name-input" class="text-input" type="text" maxlength="14" placeholder="Örn: Kanka" value="Oyuncu" />
-      </div>
-
-      <div class="setting-row">
-        <label>Online Oda</label>
-        <div class="toggle-group">
-          <button id="host-btn" class="toggle-btn active">ODA AÇ</button>
-          <button id="join-btn" class="toggle-btn">ODAYA KATIL</button>
-        </div>
-        <input id="room-input" class="text-input" type="text" placeholder="Oda kodu (Katıl için)" style="margin-top:8px;" />
-        <div id="room-info" class="mini-note">Oda açarsan kod burada görünür.</div>
       </div>
 
       <div id="loading-text" style="font-size:12px;color:#38bdf8;min-height:18px;margin-bottom:10px;">Hazır!</div>
@@ -154,9 +144,6 @@
       <button id="btn-fire" class="act-btn fire">ATEŞ</button>
     </div>
   </div>
-
-  <!-- PeerJS (Online için sunucu gerekmez) -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
   <script type="importmap">
     {
