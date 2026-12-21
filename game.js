@@ -1,9 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// ============================================================
-// AYARLAR
-// ============================================================
 const DEFAULT_SETTINGS = {
   name: 'Oyuncu',
   sensitivity: 1.0,
@@ -32,9 +29,6 @@ const GUNS = {
   rifle: { name: 'Tüfek',    damage: 34, fireRate: 0.19, magSize: 20, spread: 0.01,  recoil: 1.4 }
 };
 
-// ============================================================
-// SAHNE
-// ============================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#60a5fa');
 scene.fog = new THREE.Fog('#93c5fd', 90, 360);
@@ -42,18 +36,23 @@ scene.fog = new THREE.Fog('#93c5fd', 90, 360);
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 800);
 scene.add(camera);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  document.body.appendChild(renderer.domElement);
+} catch (err) {
+  document.body.innerHTML = '<div style="color:#fff;padding:20px;font-family:sans-serif;">WebGL başlatılamadı. Tarayıcınız desteklemiyor olabilir.<br>' + err.message + '</div>';
+  throw err;
+}
 
 scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.5));
 const sun = new THREE.DirectionalLight(0xfffbeb, 1.5);
 sun.position.set(60, 120, 45);
 scene.add(sun);
 
-// YEDEK ZEMİN (harita yüklenmese bile boş ekran olmasın)
 const fallbackGround = new THREE.Mesh(
   new THREE.PlaneGeometry(300, 300),
   new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 1 })
@@ -62,9 +61,6 @@ fallbackGround.rotation.x = -Math.PI / 2;
 fallbackGround.position.y = -0.02;
 scene.add(fallbackGround);
 
-// ============================================================
-// OYUNCU RIG
-// ============================================================
 const player = new THREE.Group();
 player.position.set(0, 0, 30);
 scene.add(player);
@@ -83,9 +79,6 @@ const muzzleFlash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), flashMat
 muzzleFlash.position.set(0.24, -0.14, -0.72);
 fpsRig.add(muzzleFlash);
 
-// ============================================================
-// UI
-// ============================================================
 const loadingText = document.getElementById('loading-text');
 const startBtn = document.getElementById('start-btn');
 const menuEl = document.getElementById('menu-screen');
@@ -100,10 +93,6 @@ const crosshairEl = document.getElementById('crosshair');
 const hitmarkerEl = document.getElementById('hitmarker');
 const toastContainer = document.getElementById('toast-container');
 const nameInput = document.getElementById('name-input');
-const roomInput = document.getElementById('room-input');
-const roomInfo = document.getElementById('room-info');
-const hostBtn = document.getElementById('host-btn');
-const joinBtn = document.getElementById('join-btn');
 
 nameInput.value = settings.name;
 
@@ -117,9 +106,6 @@ function showToast(text) {
   setTimeout(() => el.remove(), 1500);
 }
 
-// ============================================================
-// SES
-// ============================================================
 const gunAudioPool = [];
 for (let i = 0; i < 4; i++) {
   const a = new Audio('./ses.mp3');
@@ -145,11 +131,10 @@ function setMotorSound(on, speedFactor = 1) {
   motorAudio.play().catch(() => {});
 }
 
-// ============================================================
-// ŞEHİR YÜKLEME
-// ============================================================
 const gltfLoader = new GLTFLoader();
 let cityReady = false;
+
+setLoading('Şehir yükleniyor...');
 
 gltfLoader.load(
   MAP_FILE,
@@ -177,7 +162,6 @@ gltfLoader.load(
     scene.add(city);
     city.updateMatrixWorld(true);
 
-    // Zemini bul
     const ray = new THREE.Raycaster(
       new THREE.Vector3(player.position.x, 500, player.position.z),
       new THREE.Vector3(0, -1, 0),
@@ -192,7 +176,6 @@ gltfLoader.load(
     }
     city.updateMatrixWorld(true);
 
-    // Yedek zemini kapat
     fallbackGround.visible = false;
     cityReady = true;
     setLoading('Şehir hazır!');
@@ -200,13 +183,10 @@ gltfLoader.load(
   undefined,
   () => {
     fallbackGround.visible = true;
-    setLoading('city.glb yok, düz zeminde oynuyorsun.');
+    setLoading('city.glb yüklenemedi, düz zemin kullanılıyor.');
   }
 );
 
-// ============================================================
-// SİLAH + KOL
-// ============================================================
 let fpsGunPivot = null;
 let fpsGunModel = null;
 let gunMixer = null;
@@ -341,9 +321,6 @@ gltfLoader.load(
   }
 );
 
-// ============================================================
-// DÜŞMANLAR
-// ============================================================
 const enemies = [];
 const ENEMY_COUNT = 8;
 const enemyMatBody = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.7 });
@@ -408,9 +385,6 @@ function initEnemies() {
   }
 }
 
-// ============================================================
-// EFEKTLER (KAN + TRACER)
-// ============================================================
 const bloodParticles = [];
 const bloodGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
 const tracers = [];
@@ -440,9 +414,6 @@ function spawnTracer(startVec, endVec) {
   tracers.push({ mesh, life: 0.07, maxLife: 0.07 });
 }
 
-// ============================================================
-// MOTOR
-// ============================================================
 const bikes = [];
 let bikeModelTemplate = null;
 let inBike = null;
@@ -498,9 +469,6 @@ function callBikes() {
   showToast('2 motor çağrıldı!');
 }
 
-// ============================================================
-// TELEFON UI
-// ============================================================
 const phoneBtn = document.getElementById('phone-btn');
 const phoneClose = document.getElementById('phone-close');
 const tabVehicle = document.getElementById('tab-vehicle');
@@ -552,113 +520,6 @@ function refreshBag() {
   `;
 }
 
-// ============================================================
-// ONLINE (PeerJS ile)
-// ============================================================
-let peer = null;
-let conn = null;
-let isHost = false;
-let myId = '';
-const remotePlayers = new Map();
-
-function makeId(prefix) {
-  return prefix + '-' + Math.random().toString(36).slice(2, 8);
-}
-
-function hostRoom() {
-  if (typeof Peer === 'undefined') { showToast('PeerJS yüklenemedi'); return; }
-  isHost = true;
-  myId = makeId('rio');
-  peer = new Peer(myId);
-  peer.on('open', (id) => {
-    roomInfo.textContent = 'Oda kodu: ' + id;
-    showToast('Oda açıldı: ' + id);
-  });
-  peer.on('connection', (c) => {
-    conn = c;
-    setupConn(c);
-    showToast('Bir oyuncu bağlandı!');
-  });
-  peer.on('error', (err) => {
-    roomInfo.textContent = 'Hata: ' + err.type;
-  });
-}
-
-function joinRoom(code) {
-  if (typeof Peer === 'undefined') { showToast('PeerJS yüklenemedi'); return; }
-  if (!code) { showToast('Oda kodu gir'); return; }
-  isHost = false;
-  myId = makeId('join');
-  peer = new Peer(myId);
-  peer.on('open', () => {
-    conn = peer.connect(code);
-    setupConn(conn);
-    showToast('Odaya bağlanılıyor...');
-  });
-  peer.on('error', (err) => {
-    showToast('Bağlantı hatası: ' + err.type);
-  });
-}
-
-function setupConn(c) {
-  c.on('open', () => {
-    roomInfo.textContent = 'Bağlandı!';
-    c.send({ type: 'join', name: settings.name });
-  });
-  c.on('data', (data) => {
-    if (data.type === 'join') {
-      if (isHost) {
-        c.send({ type: 'host-info', name: settings.name });
-      }
-    } else if (data.type === 'state') {
-      updateRemotePlayer(data.id, data);
-    }
-  });
-  c.on('close', () => {
-    if (conn === c) conn = null;
-  });
-}
-
-function updateRemotePlayer(id, data) {
-  let rp = remotePlayers.get(id);
-  if (!rp) {
-    const g = createStickEnemy();
-    g.userData.isRemote = true;
-    g.userData.name = data.name || 'Oyuncu';
-    scene.add(g);
-    remotePlayers.set(id, g);
-    rp = g;
-  }
-  rp.position.set(data.x || 0, 0, data.z || 0);
-  rp.rotation.y = data.yaw || 0;
-}
-
-function sendState() {
-  if (!conn || !conn.open) return;
-  conn.send({
-    type: 'state',
-    id: myId,
-    name: settings.name,
-    x: player.position.x,
-    y: player.position.y,
-    z: player.position.z,
-    yaw,
-    gun: currentGunKey
-  });
-}
-
-hostBtn.onclick = () => {
-  hostBtn.classList.add('active'); joinBtn.classList.remove('active');
-  hostRoom();
-};
-joinBtn.onclick = () => {
-  joinBtn.classList.add('active'); hostBtn.classList.remove('active');
-  joinRoom((roomInput.value || '').trim());
-};
-
-// ============================================================
-// DURUM & KAMERA
-// ============================================================
 let yaw = 0;
 let pitch = -0.05;
 let isPlaying = false;
@@ -679,6 +540,11 @@ const tmpMove = new THREE.Vector3();
 const raycaster = new THREE.Raycaster();
 const screenCenter = new THREE.Vector2(0, 0);
 
+camera.position.set(player.position.x, player.position.y + 1.62, player.position.z);
+camera.rotation.order = 'YXZ';
+camera.rotation.y = yaw;
+camera.rotation.x = pitch;
+
 function applyButtonStyle() {
   const joy = document.getElementById('joy-base');
   const pad = document.getElementById('action-pad');
@@ -695,6 +561,11 @@ function startGame() {
   applyButtonStyle();
   updateAmmoUI();
   refreshBag();
+  camera.position.set(player.position.x, player.position.y + 1.62, player.position.z);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+  camera.rotation.z = 0;
 }
 function pauseGame() {
   isPlaying = false; isFiring = false;
@@ -757,9 +628,6 @@ btnAlphaSlider.value = settings.btnAlpha;
 btnAlphaVal.textContent = Math.round(settings.btnAlpha * 100) + '%';
 btnAlphaSlider.oninput = (e) => { settings.btnAlpha = parseFloat(e.target.value); btnAlphaVal.textContent = Math.round(settings.btnAlpha * 100) + '%'; applyButtonStyle(); };
 
-// ============================================================
-// JOYSTICK & KAMERA
-// ============================================================
 const joyBase = document.getElementById('joy-base');
 const joyStick = document.getElementById('joy-stick');
 let joyId = null, joyCenter = { x: 0, y: 0 };
@@ -821,9 +689,6 @@ document.addEventListener('mousemove', (e) => {
   }
 });
 
-// ============================================================
-// AKSİYON BUTONLARI
-// ============================================================
 const btnJump = document.getElementById('btn-jump');
 const btnRun = document.getElementById('btn-run');
 const btnFire = document.getElementById('btn-fire');
@@ -871,9 +736,6 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-// ============================================================
-// ATEŞ + TEPME (10'DA BİR TOPLU)
-// ============================================================
 function fireGun() {
   if (!isPlaying || fireCooldown > 0 || inBike) return;
   const gun = GUNS[currentGunKey];
@@ -968,9 +830,6 @@ function killEnemy(enemy) {
   spawnBlood(enemy.position.clone().setY(1.2), 20);
 }
 
-// ============================================================
-// MOTOR & DÜŞMAN GÜNCELLEME
-// ============================================================
 function updateBikes(dt) {
   for (const b of bikes) {
     if (inBike === b) {
@@ -1050,12 +909,9 @@ function updateEffects(dt) {
   }
 }
 
-// ============================================================
-// ANA DÖNGÜ
-// ============================================================
 const clock = new THREE.Clock();
 const fpsEl = document.getElementById('fps-counter');
-let frameCount = 0, fpsTimer = 0, sendTimer = 0;
+let frameCount = 0, fpsTimer = 0;
 
 function animate() {
   requestAnimationFrame(animate);
@@ -1063,7 +919,7 @@ function animate() {
 
   frameCount++; fpsTimer += dt;
   if (fpsTimer >= 0.5) {
-    fpsEl.textContent = `FPS: ${Math.round(frameCount / fpsTimer)}`;
+    if (fpsEl) fpsEl.textContent = `FPS: ${Math.round(frameCount / fpsTimer)}`;
     frameCount = 0; fpsTimer = 0;
   }
 
@@ -1132,9 +988,12 @@ function animate() {
 
     updateBikes(dt);
     updateEnemies(dt);
-
-    sendTimer += dt;
-    if (sendTimer > 0.1) { sendTimer = 0; sendState(); }
+  } else {
+    camera.position.set(player.position.x, player.position.y + 1.62, player.position.z);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+    camera.rotation.z = 0;
   }
 
   updateEffects(dt);
