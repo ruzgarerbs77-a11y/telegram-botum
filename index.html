@@ -2,40 +2,44 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Benim Web Sitem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <title>Mobil Web Sitem</title>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
       background-color: #0f172a;
       color: #f8fafc;
-      min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: env(safe-area-inset-top, 20px) 16px env(safe-area-inset-bottom, 20px) 16px;
       text-align: center;
     }
 
     .card {
       background: #1e293b;
-      padding: 40px 30px;
-      border-radius: 16px;
+      padding: 32px 24px;
+      border-radius: 20px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-      max-width: 480px;
       width: 100%;
+      max-width: 400px;
       border: 1px solid #334155;
     }
 
     h1 {
-      font-size: 2rem;
+      font-size: 1.75rem;
       margin-bottom: 12px;
       background: linear-gradient(90deg, #38bdf8, #818cf8);
       -webkit-background-clip: text;
@@ -44,41 +48,44 @@
 
     p {
       color: #94a3b8;
-      line-height: 1.6;
-      margin-bottom: 24px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 28px;
     }
 
     button {
       background: #38bdf8;
       color: #0f172a;
       border: none;
-      padding: 12px 24px;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 8px;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 14px;
       cursor: pointer;
-      transition: transform 0.2s, background 0.2s;
+      touch-action: manipulation;
+      transition: transform 0.1s, opacity 0.1s;
     }
 
-    button:hover {
-      background: #7dd3fc;
-      transform: translateY(-2px);
+    button:active {
+      transform: scale(0.96);
+      opacity: 0.9;
     }
 
     #mesaj {
-      margin-top: 16px;
-      font-size: 0.9rem;
+      margin-top: 20px;
+      font-size: 0.95rem;
       color: #4ade80;
-      min-height: 20px;
+      min-height: 24px;
     }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <h1>Merhaba Dünya!</h1>
-    <p>Bu site GitHub Pages üzerinde tek bir HTML dosyasıyla sorunsuz şekilde çalışıyor. İçeriği kendine göre düzenleyebilirsin.</p>
-    <button onclick="selamla()">Tıkla ve Test Et</button>
+    <h1>Merhaba!</h1>
+    <p>Bu sayfa telefon ekranları için özel olarak optimize edildi. GitHub Pages üzerinden doğrudan açabilirsin.</p>
+    <button onclick="selamla()">Dokun ve Test Et</button>
     <div id="mesaj"></div>
   </div>
 
@@ -86,8 +93,9 @@
     let tiklama = 0;
     function selamla() {
       tiklama++;
-      document.getElementById("mesaj").textContent = 
-        `JavaScript çalışıyor! (${tiklama} kez tıklandı)`;
+      if (navigator.vibrate) navigator.vibrate(25);
+      document.getElementById("mesaj").textContent =
+        `Harika! ${tiklama} kez dokunuldu.`;
     }
   </script>
 
