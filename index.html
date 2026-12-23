@@ -1,103 +1,345 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f172a">
-  <title>Mobil Web Sitem</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: #0f172a;
-      color: #f8fafc;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: env(safe-area-inset-top, 20px) 16px env(safe-area-inset-bottom, 20px) 16px;
-      text-align: center;
-    }
-
-    .card {
-      background: #1e293b;
-      padding: 32px 24px;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-      width: 100%;
-      max-width: 400px;
-      border: 1px solid #334155;
-    }
-
-    h1 {
-      font-size: 1.75rem;
-      margin-bottom: 12px;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    p {
-      color: #94a3b8;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      margin-bottom: 28px;
-    }
-
-    button {
-      background: #38bdf8;
-      color: #0f172a;
-      border: none;
-      width: 100%;
-      padding: 16px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      border-radius: 14px;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.1s, opacity 0.1s;
-    }
-
-    button:active {
-      transform: scale(0.96);
-      opacity: 0.9;
-    }
-
-    #mesaj {
-      margin-top: 20px;
-      font-size: 0.95rem;
-      color: #4ade80;
-      min-height: 24px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Taksim 2015</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 4px #000}
+.top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);font-size:15px;font-weight:700}
+#title{left:14px}
+#speed{right:14px}
+#prompt{position:absolute;left:50%;bottom:235px;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:8px 14px;border-radius:12px;font-size:15px;display:none;max-width:86%;text-align:center}
+#stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);display:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.4)}
+#hint{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:12px;opacity:.8}
+.btn{position:absolute;pointer-events:auto;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;touch-action:none;text-shadow:none}
+#jump{right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+#act{right:112px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px)}
+#start{position:fixed;inset:0;background:linear-gradient(#2a1d3a,#c46a3a);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;box-sizing:border-box}
+#start h1{font-size:30px;margin:0 0 8px}
+#start p{margin:0 0 24px;opacity:.9;font-size:15px;line-height:1.5}
+#start button{background:#fff;color:#2a1d3a;border:0;border-radius:14px;padding:14px 40px;font-size:18px;font-weight:700}
+</style>
 </head>
 <body>
+<div id="start"><h1>Taksim 2015</h1><p>İstiklal’de yürü, taksiye bin, NPC’lerle konuş.<br>Sol taraf: hareket · Sağ taraf sürükle: kamera</p><button id="go">Başla</button></div>
+<div id="hud">
+  <div id="title" class="top">Taksim · 2015</div>
+  <div id="speed" class="top"></div>
+  <div id="prompt"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="hint">Sol: yürü · Sağ sürükle: bak</div>
+  <div id="act" class="btn">ETKİLEŞ</div>
+  <div id="jump" class="btn">ZIPLA</div>
+</div>
 
-  <div class="card">
-    <h1>Merhaba!</h1>
-    <p>Bu sayfa telefon ekranları için özel olarak optimize edildi. GitHub Pages üzerinden doğrudan açabilirsin.</p>
-    <button onclick="selamla()">Dokun ve Test Et</button>
-    <div id="mesaj"></div>
-  </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===================== NPC LİSTESİ =====================
+   Yeni NPC eklemek için bu listeye bir satır ekle.
+   path: iki veya daha fazla nokta [x, z]; NPC noktalar arasında döngüde gezer.
+   speed: yürüme hızı. shirt/pants: renkler (hex).                        */
+const NPC_LIST=[
+  {name:'Ayşe Teyze',say:'Taksim’e nasıl gidilir biliyor musun evladım?',path:[[-3,-98],[-3,-60]],speed:1.2,shirt:0xc0392b,pants:0x2c3e50},
+  {name:'Mehmet',say:'Simit alır mısın kardeşim? Taze taze!',path:[[3,130],[3,80]],speed:1.6,shirt:0xf1c40f,pants:0x34495e},
+  {name:'Elif',say:'Tramvay geldi, koş!',path:[[-4,20],[-4,-20]],speed:1.8,shirt:0x27ae60,pants:0x1b2631},
+  {name:'Kemal Amca',say:'Bu meydan 2015’te de hep kalabalıktı.',path:[[-12,-120],[-12,-104]],speed:.9,shirt:0x7f8c8d,pants:0x5d4037},
+  {name:'Zeynep',say:'Kız Kulesi’ni gördün mü?',path:[[6,100],[6,60]],speed:1.4,shirt:0x8e44ad,pants:0x222222},
+];
 
-  <script>
-    let tiklama = 0;
-    function selamla() {
-      tiklama++;
-      if (navigator.vibrate) navigator.vibrate(25);
-      document.getElementById("mesaj").textContent =
-        `Harika! ${tiklama} kez dokunuldu.`;
+const T=THREE, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- Renderer / sahne ---------- */
+const renderer=new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new T.Scene();
+scene.background=new T.Color(0xf0b07a);
+scene.fog=new T.Fog(0xe9a883,70,280);
+const camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.1,600);
+scene.add(new T.HemisphereLight(0xffe0b0,0x3d3550,.9));
+const sun=new T.DirectionalLight(0xffc98a,1.5);
+sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,far:200});
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun,sun.target);
+
+const mat=c=>new T.MeshLambertMaterial({color:c});
+const OBS=[];
+function solid(x0,x1,z0,z1){const o={x0,x1,z0,z1,on:true};OBS.push(o);return o;}
+function add(parent,w,h,d,c,x,y,z){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
+
+/* ---------- Dünya ---------- */
+const ground=new T.Mesh(new T.PlaneGeometry(900,900),mat(0x6e6a6c));
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+add(scene,14,.05,340,0x5b5657,0,.03,0);            // İstiklal zemini
+add(scene,3,.15,340,0xc4b29a,-8.5,.08,0);          // kaldırımlar
+add(scene,3,.15,340,0xc4b29a,8.5,.08,0);
+add(scene,70,.1,70,0xb9a88f,0,.08,-135);           // Taksim meydanı
+add(scene,.12,.05,270,0x2a2a2a,-.7,.08,35);        // tramvay rayları
+add(scene,.12,.05,270,0x2a2a2a,.7,.08,35);
+
+function facadeTex(){
+  const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');
+  g.fillStyle=`hsl(${10+Math.random()*40},35%,${55+Math.random()*20}%)`;g.fillRect(0,0,128,256);
+  for(let y=12;y<250;y+=24)for(let x=10;x<120;x+=24){g.fillStyle=Math.random()<.2?'#ffd98a':'#2b3a4a';g.fillRect(x,y,14,16);}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t;
+}
+// Binalar (iki yan, Taksim meydanına kadar)
+for(const s of[-1,1])for(let z=-100;z<170;z+=13){
+  const w=6+Math.random()*5,d=11,h=12+Math.random()*16,x=s*(10+w/2);
+  const t=facadeTex();t.repeat.set(w/5,h/10);
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({map:t}));
+  m.position.set(x,h/2,z);m.castShadow=true;scene.add(m);
+  solid(x-w/2,x+w/2,z-d/2,z+d/2);
+}
+// Uzak İstanbul silueti
+for(let i=0;i<30;i++){
+  const s=i%2?1:-1,h=30+Math.random()*60;
+  add(scene,30,h,20,0x9a8698,s*(130+Math.random()*40),h/2,-260+i*18);
+}
+// Minareler
+function minaret(x,z){
+  const g=new T.Group();const m=new T.MeshLambertMaterial({color:0xf3eee6});
+  const s=new T.Mesh(new T.CylinderGeometry(.9,1.2,26,10),m);s.position.y=13;
+  const c=new T.Mesh(new T.ConeGeometry(1.1,4,10),mat(0x6b7a8f));c.position.y=28;
+  g.add(s,c);g.position.set(x,0,z);scene.add(g);solid(x-1.2,x+1.2,z-1.2,z+1.2);
+}
+minaret(-40,-150);minaret(38,-160);
+// Taksim Cumhuriyet Anıtı (basit)
+add(scene,8,.6,8,0x9c8f7a,0,.3,-135);
+add(scene,1.6,9,1.6,0xd8cdb8,0,5,-135);
+const ball=new T.Mesh(new T.SphereGeometry(.7,12,12),mat(0xd4af37));ball.position.set(0,10.2,-135);scene.add(ball);
+solid(-4,4,-139,-131);
+
+// Kırmızı nostaljik tramvay (İstiklal T1)
+const tram=new T.Group();scene.add(tram);
+add(tram,2.2,2.6,11,0xb3262d,0,1.6,0);
+add(tram,2.25,.9,10.4,0xf4e6c8,0,2.2,0);
+add(tram,2.3,.25,11.2,0x333333,0,3.0,0);
+const tramObs=solid(-1.1,1.1,-99,-89);
+
+/* ---------- Arabalar (2015 Türkiye) ---------- */
+const wheelGeo=new T.CylinderGeometry(.42,.42,.3,10);wheelGeo.rotateZ(Math.PI/2);
+function makeCar(kind,col){
+  const g=new T.Group();scene.add(g);
+  add(g,2,.8,4.2,col,0,.75,0);
+  add(g,1.8,.7,2.2,0x1d2630,0,1.45,-.2);
+  add(g,1.6,.12,.1,0xfff5b0,0,.8,2.12);
+  add(g,1.6,.12,.1,0xff2a2a,0,.8,-2.12);
+  for(const[x,z]of[[-1,1.3],[1,1.3],[-1,-1.3],[1,-1.3]]){const w=new T.Mesh(wheelGeo,mat(0x161616));w.position.set(x,.42,z);g.add(w);}
+  if(kind==='taksi')add(g,.9,.25,.4,0xfff3a0,0,1.9,-.2);
+  return g;
+}
+const CAR_SPECS=[
+  ['taksi',0xf2c12e,-4.6,-75,Math.PI],   // Taksi
+  ['linea',0xeeeeee,4.6,-50,0],          // Fiat Linea
+  ['murat',0xd8c49a,-4.6,-20,Math.PI],   // Murat 131
+  ['sahin',0xb3262d,4.6,10,0],           // Tofaş Şahin
+  ['clio',0x2f5fa8,-4.6,45,Math.PI],     // Renault Clio
+  ['taksi',0xf2c12e,4.6,80,0],
+  ['linea',0x9aa3ad,-4.6,110,Math.PI],
+];
+const cars=CAR_SPECS.map(([k,col,x,z,h])=>{
+  const g=makeCar(k,col);g.position.set(x,0,z);g.rotation.y=h;
+  return{kind:k,g,x,z,h,speed:0,obs:solid(x-1.1,x+1.1,z-2.3,z+2.3)};
+});
+
+/* ---------- Karakter (insan modeli + animasyon) ---------- */
+function makeHuman(shirt,pants,hair=0x2a1d14){
+  const g=new T.Group();scene.add(g);
+  const part=(parent,w,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;};
+  part(g,.6,.75,.35,shirt,0,1.3,0);
+  part(g,.42,.42,.42,0xf0c8a0,0,1.85,0);
+  part(g,.44,.14,.44,hair,0,2.02,0);
+  const legs=[-.16,.16].map(x=>{const p=new T.Group();p.position.set(x,.9,0);g.add(p);part(p,.22,.85,.25,pants,0,-.42,0);return p;});
+  const arms=[-.42,.42].map(x=>{const p=new T.Group();p.position.set(x,1.6,0);g.add(p);part(p,.2,.7,.2,shirt,0,-.33,0);return p;});
+  return{g,legs,arms,t:0};
+}
+function animHuman(h,mag,dt,air){
+  h.t+=dt*(3+mag*7);
+  const s=Math.sin(h.t)*.9*mag;
+  h.legs[0].rotation.x=air?-.7:s;   h.legs[1].rotation.x=air?.5:-s;
+  h.arms[0].rotation.x=air?-2.4:-s*.8; h.arms[1].rotation.x=air?-2.4:s*.8;
+}
+const human=makeHuman(0x2f6fd6,0x2b2f3a,0x1a120c);
+const P={x:2,z:120,y:0,vy:0,face:Math.PI};
+
+const NPCS=NPC_LIST.map(cfg=>{
+  const h=makeHuman(cfg.shirt,cfg.pants,cfg.hair);
+  const[x,z]=cfg.path[0];
+  return{cfg,h,x,z,i:1%cfg.path.length};
+});
+function updNPC(n,dt){
+  const[tx,tz]=n.cfg.path[n.i];
+  const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
+  let mag=0;
+  if(d<.3)n.i=(n.i+1)%n.cfg.path.length;
+  else{const s=Math.min(n.cfg.speed*dt,d);n.x+=dx/d*s;n.z+=dz/d*s;n.h.g.rotation.y=Math.atan2(dx,dz);mag=1;}
+  n.h.g.position.set(n.x,0,n.z);
+  animHuman(n.h,mag,dt,false);
+}
+
+/* ---------- Çarpışma ---------- */
+function collide(p,r){
+  let hit=false;
+  for(const o of OBS){
+    if(!o.on)continue;
+    const cx=clamp(p.x,o.x0,o.x1),cz=clamp(p.z,o.z0,o.z1);
+    const dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
+    if(d2>=r*r)continue;
+    hit=true;
+    if(d2>1e-8){const d=Math.sqrt(d2),k=(r-d)/d;p.x+=dx*k;p.z+=dz*k;}
+    else{
+      const ex=Math.min(p.x-o.x0,o.x1-p.x),ez=Math.min(p.z-o.z0,o.z1-p.z);
+      if(ex<ez)p.x=p.x-o.x0<o.x1-p.x?o.x0-r:o.x1+r;
+      else p.z=p.z-o.z0<o.z1-p.z?o.z0-r:o.z1+r;
     }
-  </script>
+  }
+  return hit;
+}
 
+/* ---------- Kontroller (dokunmatik + klavye) ---------- */
+const input={jx:0,jy:0};
+const keys={};
+let joyId=null,joyOx=0,joyOy=0,lookId=null,lookX=0,lookY=0;
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');
+const view={yaw:0,pitch:.35};
+let started=false;
+addEventListener('pointerdown',e=>{
+  if(!started||e.target.closest('.btn'))return;
+  if(e.clientX<innerWidth*.5&&joyId===null){
+    joyId=e.pointerId;joyOx=e.clientX;joyOy=e.clientY;
+    stick.style.display='block';stick.style.left=joyOx+'px';stick.style.top=joyOy+'px';
+  }else if(lookId===null){lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;}
+});
+addEventListener('pointermove',e=>{
+  if(e.pointerId===joyId){
+    let dx=e.clientX-joyOx,dy=e.clientY-joyOy;const L=Math.hypot(dx,dy),R=60;
+    if(L>R){dx*=R/L;dy*=R/L;}
+    knob.style.transform=`translate(${dx}px,${dy}px)`;
+    input.jx=dx/R;input.jy=-dy/R;
+  }
+  if(e.pointerId===lookId){
+    view.yaw-=(e.clientX-lookX)*.006;
+    view.pitch=clamp(view.pitch+(e.clientY-lookY)*.004,.08,1.1);
+    lookX=e.clientX;lookY=e.clientY;
+  }
+});
+const endPtr=e=>{
+  if(e.pointerId===joyId){joyId=null;input.jx=input.jy=0;stick.style.display='none';knob.style.transform='';}
+  if(e.pointerId===lookId)lookId=null;
+};
+addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyE')interact();if(e.code==='Space'){e.preventDefault();jump();}});
+addEventListener('keyup',e=>keys[e.code]=0);
+function getInput(){
+  if(joyId!==null)return{x:input.jx,y:input.jy};
+  return{x:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),
+         y:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)};
+}
+
+/* ---------- Oyun durumu ---------- */
+let driving=null,sayT=0,sayName='',sayText='',near=null;
+const actEl=document.getElementById('act'),jumpEl=document.getElementById('jump');
+const promptEl=document.getElementById('prompt'),speedEl=document.getElementById('speed');
+actEl.addEventListener('pointerdown',e=>{e.stopPropagation();interact();});
+jumpEl.addEventListener('pointerdown',e=>{e.stopPropagation();jump();});
+document.getElementById('go').onclick=()=>{started=true;document.getElementById('start').style.display='none';};
+
+function jump(){if(started&&!driving&&P.y<=.001)P.vy=7.5;}
+
+function findNear(){
+  let best=null,bd=3.4;
+  for(const c of cars){const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<bd){bd=d;best={t:'car',o:c};}}
+  bd=3;
+  for(const n of NPCS){const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<bd){bd=d;best={t:'npc',o:n};}}
+  return best;
+}
+function interact(){
+  if(!started)return;
+  if(driving){
+    const c=driving;
+    P.x=c.x+Math.cos(c.h)*2.1;P.z=c.z-Math.sin(c.h)*2.1;
+    c.speed=0;c.obs.on=true;driving=null;human.g.visible=true;return;
+  }
+  if(!near)return;
+  if(near.t==='car'){
+    driving=near.o;driving.obs.on=false;human.g.visible=false;
+    view.yaw=driving.h+Math.PI;
+  }else{
+    sayName=near.o.cfg.name;sayText=near.o.cfg.say;sayT=4;
+  }
+}
+
+/* ---------- Güncelleme ---------- */
+function updPlayer(dt,inp){
+  const s=Math.sin(view.yaw),c=Math.cos(view.yaw);
+  let dx=c*inp.x-s*inp.y,dz=-s*inp.x-c*inp.y;
+  const mag=clamp(Math.hypot(inp.x,inp.y),0,1),L=Math.hypot(dx,dz)||1;
+  dx/=L;dz/=L;
+  if(mag>.01){P.x+=dx*6.5*mag*dt;P.z+=dz*6.5*mag*dt;P.face=Math.atan2(dx,dz);}
+  P.vy-=24*dt;P.y=Math.max(0,P.y+P.vy*dt);if(P.y===0)P.vy=0;
+  collide(P,.5);
+  P.x=clamp(P.x,-300,300);P.z=clamp(P.z,-300,300);
+  human.g.position.set(P.x,P.y,P.z);human.g.rotation.y=P.face;
+  animHuman(human,mag,dt,P.y>0);
+}
+function updCar(c,dt,inp){
+  const target=inp.y*20;
+  c.speed+=(target-c.speed)*Math.min(1,dt*(Math.abs(inp.y)>.05?2:1.5));
+  c.h-=inp.x*dt*1.6*Math.min(1,Math.abs(c.speed)/8)*Math.sign(c.speed||1);
+  c.x+=Math.sin(c.h)*c.speed*dt;c.z+=Math.cos(c.h)*c.speed*dt;
+  if(collide(c,1.4))c.speed*=.5;
+  c.x=clamp(c.x,-300,300);c.z=clamp(c.z,-300,300);
+  c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.h;
+}
+function update(dt){
+  const now=performance.now()/1000;
+  const inp=started?getInput():{x:0,y:0};
+  // Tramvay (döngü)
+  tram.position.z=-100+(now*9)%265;
+  tramObs.z0=tram.position.z-5.5;tramObs.z1=tram.position.z+5.5;
+  // Karakter veya araç
+  if(driving){updCar(driving,dt,inp);}
+  else updPlayer(dt,inp);
+  NPCS.forEach(n=>updNPC(n,dt));
+  const cx=driving?driving.x:P.x,cz=driving?driving.z:P.z;
+  // Güneş gölgesi karakteri takip etsin
+  sun.position.set(cx-50,60,cz-30);sun.target.position.set(cx,0,cz);sun.target.updateMatrixWorld();
+  // Kamera (arkadan üçüncü şahıs)
+  const ty=driving?1.3:1.5,d=driving?9:6.5,cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+  camera.position.set(cx+Math.sin(view.yaw)*d*cp,ty+d*sp,cz+Math.cos(view.yaw)*d*cp);
+  camera.lookAt(cx,ty,cz);
+  // Etkileşim ve HUD
+  near=driving?null:findNear();
+  if(sayT>0)sayT-=dt;
+  if(sayT>0){promptEl.style.display='block';promptEl.textContent=`${sayName}: “${sayText}”`;}
+  else if(near){promptEl.style.display='block';promptEl.textContent=near.t==='car'?'Arabaya bin':`${near.o.cfg.name} ile konuş`;}
+  else promptEl.style.display='none';
+  actEl.textContent=driving?'İN':near?(near.t==='car'?'BİN':'KONUŞ'):'ETKİLEŞ';
+  speedEl.textContent=driving?Math.round(Math.abs(driving.speed)*3.6)+' km/sa':'';
+}
+
+let last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  update(dt);
+  renderer.render(scene,camera);
+}
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
